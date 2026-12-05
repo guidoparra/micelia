@@ -111,6 +111,20 @@
     #btnPies { width: 100%; margin-top: 8px; padding: 10px !important; border-radius: 12px;
       border: 1px solid rgba(60,230,170,.55) !important; color: #7df5c8 !important; font-weight: 700; }
 
+    /* Acceso a la Inmersión (inmersion.html) */
+    #btnInmersion { display: flex; flex-direction: column; gap: 2px; width: 100%; box-sizing: border-box; margin-top: 8px; padding: 10px 12px; border-radius: 12px;
+      background: linear-gradient(135deg, rgba(95,242,196,.14), rgba(214,139,255,.12)); border: 1px solid rgba(125,245,200,.45);
+      color: #eafff7; text-decoration: none; font-weight: 700; font-size: 13px; text-align: center; }
+    #btnInmersion small { color: #9fb6ad; font-weight: 400; font-size: 11px; }
+    #btnInmersion:hover { border-color: #7df5c8; box-shadow: 0 0 16px rgba(125,245,200,.25); }
+    .nuevo { font-style: normal; font-size: 9px; letter-spacing: .14em; text-transform: uppercase; background: #d68bff; color: #1a0a24;
+      padding: 2px 6px; border-radius: 8px; margin-left: 4px; vertical-align: 2px; }
+    .p-nuevo { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 30px; text-decoration: none;
+      color: #eafff7; font-size: 14px; font-weight: 700; background: rgba(9,17,12,.55); border: 1px solid rgba(125,245,200,.5);
+      -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+    .p-nuevo:hover { border-color: #7df5c8; box-shadow: 0 0 18px rgba(125,245,200,.3); }
+    .p-nuevo:focus-visible { outline: 2px solid #3ce6aa; outline-offset: 4px; }
+
     /* ¿Qué hay bajo tus pies? */
     #piesModal { position: fixed; inset: 0; z-index: 3000; display: none; align-items: center; justify-content: center;
       background: rgba(3,5,9,.55); padding: 16px; box-sizing: border-box; }
@@ -323,7 +337,8 @@
     @keyframes pLatido { 0% { box-shadow: 0 0 0 0 rgba(60,230,170,0.55); } 70% { box-shadow: 0 0 0 18px rgba(60,230,170,0); } 100% { box-shadow: 0 0 0 0 rgba(60,230,170,0); } }
     @media (max-width: 700px) {
       #portada { justify-content: flex-start; padding-top: 12vh; }
-      .p-acciones { right: 50%; transform: translateX(50%); bottom: 54px; flex-direction: row; gap: 22px; align-items: center; }
+      .p-acciones { right: 50%; transform: translateX(50%); bottom: 52px; display: grid; grid-template-columns: auto auto; justify-items: center; gap: 14px 22px; align-items: center; width: max-content; }
+      .p-nuevo { grid-column: 1 / -1; padding: 7px 14px; font-size: 13px; }
       .p-etq { font-size: 17px; }
       .p-mini { width: 46px; height: 46px; } .p-circulo { width: 58px; height: 58px; font-size: 24px; }
       .p-pie { left: 0; right: 0; text-align: center; bottom: 14px; }
@@ -397,6 +412,7 @@
         <button id="btn2d">Mapa 2D</button>
       </div>
       <button id="btnRecorrido" class="destacado pm-item">▶ Recorridos narrados</button>
+      <a id="btnInmersion" class="pm-item" href="inmersion.html"><span>🛸 Inmersión <em class="nuevo">Nuevo</em></span><small>Volá sobre la Argentina y bajá al subsuelo</small></a>
       <button id="btnPies" class="pm-item">📍 ¿Qué hay bajo tus pies?</button>
       <h4 class="pm-item">Capa de datos</h4>
       <select id="selCapa" aria-label="Capa de datos" class="pm-item">
@@ -433,6 +449,7 @@
         <span class="p-mini"></span></button>
       <button class="p-boton p-recorrido" id="pRecorrido"><span class="p-etq"><small>Empezar por el</small>Recorrido</span>
         <span class="p-circulo">→</span></button>
+      <a class="p-nuevo" href="inmersion.html">🛸 Probá la Inmersión <em class="nuevo">Nuevo</em></a>
     </div>
     <div class="p-pie">Micelia · Visualización propia con datos de <a href="https://www.spun.earth" target="_blank" rel="noopener">SPUN</a> (CC BY 4.0) ·
       <a href="#" id="pSaltar">Saltar la portada</a></div>
