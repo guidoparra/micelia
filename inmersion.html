@@ -737,7 +737,7 @@
       const pts = grupoRed.getObjectByName("pulsos").geometry.attributes.position;
       for (let i = 0; i < pulsos.length; i++) {
         const p = pulsos[i]; p.t += dt * p.vel;
-        if (p.t >= 1) { p.t = 0; if (sonido.activo && Math.random() < 0.06) sonido.nota(p.tipo); }
+        if (p.t >= 1) p.t = 0;
         const a = p.cam.pts, f = p.t * (a.length - 1), k = Math.floor(f), u = f - k, A = a[k], B = a[Math.min(a.length - 1, k + 1)];
         pts.setXYZ(i, A.x + (B.x - A.x) * u, A.y + (B.y - A.y) * u, A.z + (B.z - A.z) * u);
       }
@@ -835,7 +835,7 @@
     // Sonido generado con los datos (Web Audio, sin archivos)
     // =====================================================================
     const sonido = (() => {
-      let ctx = null, maestro = null, viento = null, vientoG = null, pad = null, padG = null, dron = null, dronG = null, crujido = null, crujidoG = null;
+      let ctx = null, maestro = null, viento = null, vientoG = null, pad = null, padG = null, subG = null, subSeco = null, bufChasq = null;
       let esfuerzo = 0, escenaAct = "silencio", d = { nAM: .4, nEcM: .4, nHif: .4 }, tCrujido = null;
       const PENTA = [0, 2, 4, 7, 9];
       function ruido() {
@@ -859,12 +859,16 @@
         pad = [[174.6, 1], [175.4, .7], [349.2, .25], [523.8, .08]].map(([f, v]) => {
           const o = ctx.createOscillator(); o.type = "sine"; o.frequency.value = f;
           const g = ctx.createGain(); g.gain.value = v; o.connect(g).connect(padG); o.start(); o.base = f; return o; });
-        // Zumbido grave (abajo)
-        dronG = ctx.createGain(); dronG.gain.value = 0; dronG.connect(maestro);
-        dron = [55, 82.4].map(f => { const o = ctx.createOscillator(); o.type = "sine"; o.frequency.value = f; o.connect(dronG); o.start(); return o; });
-        // Crujido del suelo (abajo)
-        crujido = ruido(); const lp2 = ctx.createBiquadFilter(); lp2.type = "lowpass"; lp2.frequency.value = 380;
-        crujidoG = ctx.createGain(); crujidoG.gain.value = 0; crujido.connect(lp2).connect(crujidoG).connect(maestro); crujido.start();
+        // Subsuelo «Suelo vivo»: rumor de tierra, crujidos, insectos que raspan y gotas (todo sintetizado)
+        subG = ctx.createGain(); subG.gain.value = 0; subG.connect(maestro);
+        subSeco = ctx.createGain(); subSeco.connect(subG);
+        const rv = reverbCorta(.7, 2800), mojado = ctx.createGain(); mojado.gain.value = .3;
+        subSeco.connect(rv.entrada); rv.salida.connect(mojado).connect(subG);
+        const rumor = ctx.createBufferSource(); rumor.buffer = bufferEstereo(8, "marron"); rumor.loop = true;
+        const lpR = ctx.createBiquadFilter(); lpR.type = "lowpass"; lpR.frequency.value = 140;
+        const gR = ctx.createGain(); gR.gain.value = .22;
+        const lfoR = ctx.createOscillator(); lfoR.frequency.value = .07; const lfoRG = ctx.createGain(); lfoRG.gain.value = .13; lfoR.connect(lfoRG).connect(gR.gain); lfoR.start();
+        rumor.connect(lpR).connect(gR).connect(subG); rumor.start();
       }
       const rampa = (p, v, t = 1.2) => { p.cancelScheduledValues(ctx.currentTime); p.setTargetAtTime(v, ctx.currentTime, t / 3); };
       function aplicar() {
@@ -872,16 +876,62 @@
         const arriba = escenaAct === "arriba", abajo = escenaAct === "abajo";
         rampa(vientoG.gain, arriba ? .018 + esfuerzo * .02 : 0); rampa(padG.gain, arriba ? .009 + esfuerzo * .008 : 0);
         if (pad) pad.forEach(o => o.frequency.setTargetAtTime(o.base * Math.pow(2, esfuerzo * 3 / 12), ctx.currentTime, .8));
-        rampa(dronG.gain, abajo ? .05 : 0); rampa(crujidoG.gain, abajo ? .025 + d.nHif * .05 : 0);
+        rampa(subG.gain, abajo ? .85 : 0);
         clearInterval(tCrujido);
-        if (abajo) tCrujido = setInterval(() => { if (Math.random() < .3 + d.nHif * .6) chasquido(); }, 140);
+        if (abajo) { proximo = { cr: 0, ra: 0, go: 0 }; tCrujido = setInterval(programar, 100); }
       }
-      function chasquido() {
-        const o = ctx.createBufferSource(), b = ctx.createBuffer(1, 600, ctx.sampleRate), x = b.getChannelData(0);
-        for (let i = 0; i < x.length; i++) x[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / x.length, 6);
-        o.buffer = b; const g = ctx.createGain(); g.gain.value = .05 + Math.random() * .05;
-        const f = ctx.createBiquadFilter(); f.type = "highpass"; f.frequency.value = 1200 + Math.random() * 3000;
-        o.connect(f).connect(g).connect(maestro); o.start();
+      // Programa los eventos de los próximos instantes (llegadas al azar, como en la naturaleza)
+      let proximo = { cr: 0, ra: 0, go: 0 };
+      const espera = tasa => -Math.log(1 - Math.random()) / tasa;
+      function programar() {
+        const ahora = ctx.currentTime, hasta = ahora + .25;
+        const tasas = { cr: 18 + d.nHif * 50, ra: .35 + (d.nRaro || 0) * .4, go: .25 };
+        for (const k in tasas) {
+          if (proximo[k] < ahora) proximo[k] = ahora + espera(tasas[k]);
+          while (proximo[k] < hasta) {
+            const t = proximo[k];
+            if (k === "cr") chasquidoSuelo(subSeco, t, .06 + Math.random() * .12, 1500 + Math.random() * 6000);
+            else if (k === "ra") raspado(t, .09 + Math.random() * .08);
+            else gota(t, .05 + Math.random() * .05);
+            proximo[k] += espera(tasas[k]);
+          }
+        }
+      }
+      function bufferEstereo(seg, tipo) {
+        const n = Math.floor(ctx.sampleRate * seg), bf = ctx.createBuffer(2, n, ctx.sampleRate);
+        for (let c = 0; c < 2; c++) { const x = bf.getChannelData(c); let u = 0;
+          for (let i = 0; i < n; i++) { const w = Math.random() * 2 - 1; if (tipo === "marron") { u = (u + .02 * w) / 1.02; x[i] = u * 3.5; } else x[i] = w; } }
+        return bf;
+      }
+      function reverbCorta(seg, brillo) {
+        const n = Math.floor(ctx.sampleRate * seg), bf = ctx.createBuffer(2, n, ctx.sampleRate);
+        for (let c = 0; c < 2; c++) { const x = bf.getChannelData(c); for (let i = 0; i < n; i++) x[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3.2); }
+        const cv = ctx.createConvolver(); cv.buffer = bf; const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = brillo; cv.connect(lp);
+        return { entrada: cv, salida: lp };
+      }
+      function paneo(dest, p) { const sp = ctx.createStereoPanner(); sp.pan.value = p; sp.connect(dest); return sp; }
+      // Crujido de tierra: chasquido de pocos milisegundos
+      function chasquidoSuelo(dest, t, vol, frec) {
+        if (!bufChasq) { const n = Math.floor(ctx.sampleRate * .006); bufChasq = ctx.createBuffer(1, n, ctx.sampleRate);
+          const x = bufChasq.getChannelData(0); for (let i = 0; i < n; i++) x[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 4); }
+        const so = ctx.createBufferSource(); so.buffer = bufChasq; so.playbackRate.value = .5 + Math.random() * 1.5;
+        const f = ctx.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = frec; f.Q.value = 1.5 + Math.random() * 3;
+        const g = ctx.createGain(); g.gain.value = vol;
+        so.connect(f).connect(g).connect(paneo(dest, Math.random() * 1.8 - .9)); so.start(t);
+      }
+      // Insecto que raspa (estridulación): tren de microchasquidos
+      function raspado(t, vol) {
+        const tasa = 22 + Math.random() * 40, largo = .25 + Math.random() * .9, n = Math.floor(tasa * largo), frec = 2500 + Math.random() * 3500;
+        const dst = paneo(subSeco, Math.random() * 1.6 - .8);
+        for (let i = 0; i < n; i++) chasquidoSuelo(dst, t + i / tasa + Math.random() * .004, vol * Math.sin(Math.PI * i / n), frec);
+      }
+      // Gota de agua: burbuja que resuena y sube de tono
+      function gota(t, vol) {
+        const o = ctx.createOscillator(), g = ctx.createGain(), f0 = 900 * (.7 + Math.random() * .9), dur = .05 + Math.random() * .07;
+        o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f0 * (1.5 + Math.random() * .6), t + dur);
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .002); g.gain.exponentialRampToValueAtTime(.0001, t + dur * 2.2);
+        o.connect(g).connect(paneo(subSeco, Math.random() * 1.6 - .8)); o.start(t); o.stop(t + dur * 2.4);
+        chasquidoSuelo(subSeco, t, vol * .5, 3000);
       }
       function nota(tipo, vol = .09) {
         if (!ctx) return;
