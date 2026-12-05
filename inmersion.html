@@ -473,7 +473,9 @@
       // Primero sube un poco y después baja hasta el lugar, en una curva de vuelo
       mapa.flyTo({ center: [l.lng, l.lat], zoom: l.camara.zoom, pitch: l.camara.pitch, bearing: l.camara.bearing,
         duration: 8000, curve: 1.7, essential: true });
+      sonido.esfuerzo(1);
       mapa.once("moveend", () => {
+        sonido.esfuerzo(0);
         if (actual !== l) return;
         enVuelo = true;
         if (sellar(l.id, "vuelo")) avisar("Primer paso del sello: sobrevolaste " + l.nombre);
@@ -544,7 +546,8 @@
       const h = hongosActuales[indiceHongo];
       ponerDron(false);
       mapa.flyTo({ center: [h.lng, h.lat], zoom: 14.2, pitch: 68, duration: 3200, essential: true });
-      mapa.once("moveend", () => abrirFicha(h));
+      sonido.esfuerzo(.7);
+      mapa.once("moveend", () => { sonido.esfuerzo(0); abrirFicha(h); });
     };
     function abrirFicha(h) {
       sonido.toque(0.8);
@@ -833,7 +836,7 @@
     // =====================================================================
     const sonido = (() => {
       let ctx = null, maestro = null, viento = null, vientoG = null, pad = null, padG = null, dron = null, dronG = null, crujido = null, crujidoG = null;
-      let escenaAct = "silencio", d = { nAM: .4, nEcM: .4, nHif: .4 }, tCrujido = null;
+      let esfuerzo = 0, escenaAct = "silencio", d = { nAM: .4, nEcM: .4, nHif: .4 }, tCrujido = null;
       const PENTA = [0, 2, 4, 7, 9];
       function ruido() {
         const b = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), x = b.getChannelData(0);
@@ -843,13 +846,19 @@
       function iniciar() {
         ctx = new (window.AudioContext || window.webkitAudioContext)();
         maestro = ctx.createGain(); maestro.gain.value = 0; maestro.connect(ctx.destination);
-        // Viento (arriba)
-        viento = ruido(); const bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 500; bp.Q.value = .7;
-        const lfo = ctx.createOscillator(); lfo.frequency.value = .08; const lfoG = ctx.createGain(); lfoG.gain.value = 260; lfo.connect(lfoG).connect(bp.frequency); lfo.start();
-        vientoG = ctx.createGain(); vientoG.gain.value = 0; viento.connect(bp).connect(vientoG).connect(maestro); viento.start();
-        // Colchón armónico (arriba)
-        padG = ctx.createGain(); padG.gain.value = 0; const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 900; padG.connect(lp).connect(maestro);
-        pad = [110, 164.8, 220.5].map(f => { const o = ctx.createOscillator(); o.type = "triangle"; o.frequency.value = f; o.detune.value = (Math.random() - .5) * 12; o.connect(padG); o.start(); return o; });
+        // Dron eléctrico silencioso (arriba): soplido de aire suave + zumbido limpio de motores
+        viento = ruido(); const lpAire = ctx.createBiquadFilter(); lpAire.type = "lowpass"; lpAire.frequency.value = 520; lpAire.Q.value = .2;
+        const lpAire2 = ctx.createBiquadFilter(); lpAire2.type = "lowpass"; lpAire2.frequency.value = 900;
+        const lfo = ctx.createOscillator(); lfo.frequency.value = .05; const lfoG = ctx.createGain(); lfoG.gain.value = 120; lfo.connect(lfoG).connect(lpAire.frequency); lfo.start();
+        vientoG = ctx.createGain(); vientoG.gain.value = 0; viento.connect(lpAire).connect(lpAire2).connect(vientoG).connect(maestro); viento.start();
+        padG = ctx.createGain(); padG.gain.value = 0;
+        const lpMotor = ctx.createBiquadFilter(); lpMotor.type = "lowpass"; lpMotor.frequency.value = 700;
+        const tremolo = ctx.createGain(); tremolo.gain.value = 1;
+        const lfoT = ctx.createOscillator(); lfoT.frequency.value = .18; const lfoTG = ctx.createGain(); lfoTG.gain.value = .12; lfoT.connect(lfoTG).connect(tremolo.gain); lfoT.start();
+        padG.connect(tremolo).connect(lpMotor).connect(maestro);
+        pad = [[174.6, 1], [175.4, .7], [349.2, .25], [523.8, .08]].map(([f, v]) => {
+          const o = ctx.createOscillator(); o.type = "sine"; o.frequency.value = f;
+          const g = ctx.createGain(); g.gain.value = v; o.connect(g).connect(padG); o.start(); o.base = f; return o; });
         // Zumbido grave (abajo)
         dronG = ctx.createGain(); dronG.gain.value = 0; dronG.connect(maestro);
         dron = [55, 82.4].map(f => { const o = ctx.createOscillator(); o.type = "sine"; o.frequency.value = f; o.connect(dronG); o.start(); return o; });
@@ -861,7 +870,8 @@
       function aplicar() {
         if (!ctx) return;
         const arriba = escenaAct === "arriba", abajo = escenaAct === "abajo";
-        rampa(vientoG.gain, arriba ? .05 + d.nHif * .03 : 0); rampa(padG.gain, arriba ? .018 + d.nAM * .02 : 0);
+        rampa(vientoG.gain, arriba ? .018 + esfuerzo * .02 : 0); rampa(padG.gain, arriba ? .009 + esfuerzo * .008 : 0);
+        if (pad) pad.forEach(o => o.frequency.setTargetAtTime(o.base * Math.pow(2, esfuerzo * 3 / 12), ctx.currentTime, .8));
         rampa(dronG.gain, abajo ? .05 : 0); rampa(crujidoG.gain, abajo ? .025 + d.nHif * .05 : 0);
         clearInterval(tCrujido);
         if (abajo) tCrujido = setInterval(() => { if (Math.random() < .3 + d.nHif * .6) chasquido(); }, 140);
@@ -896,6 +906,8 @@
           aplicar();
         },
         escena(e) { escenaAct = e; aplicar(); },
+        // 0 = flotando quieto, 1 = volando rápido (sube un poco el tono y el aire)
+        esfuerzo(v) { esfuerzo = v; aplicar(); },
         datos(x) { if (x) d = x; aplicar(); },
         nota(t) { if (this.activo) nota(t); },
         toque(v) { if (this.activo) nota("ecm", .05 * v); },
