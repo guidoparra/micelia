@@ -111,7 +111,7 @@
     .leyenda { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; color: #d7c7b6; margin-bottom: 10px; }
     .leyenda i { display: inline-block; width: 18px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; box-shadow: 0 0 8px currentColor; }
     #panelSub .pie-datos { color: #9d8b7c; }
-    #panelSub.plegado .grande, #panelSub.plegado .leyenda, #panelSub.plegado .pie-datos { display: none; }
+    #panelSub.plegado .grande, #panelSub.plegado .leyenda, #panelSub.plegado .pie-datos { display: none !important; }
 
     /* Telón de transición (tierra que sube) */
     #telon { position: fixed; inset: 0; z-index: 30; pointer-events: none; transform: translateY(105%);
@@ -126,6 +126,21 @@
     #telon .txt { position: absolute; left: 0; right: 0; top: 46%; text-align: center; color: var(--crema); font-size: 13px; letter-spacing: .3em;
       text-transform: uppercase; opacity: 0; transition: opacity .4s .5s; }
     #telon.arriba .txt { opacity: .8; }
+
+    #fundido { position: fixed; inset: 0; z-index: 25; background: #000; opacity: 0; pointer-events: none; transition: opacity .3s; }
+    #fundido.ver { opacity: 1; }
+    #capa { position: absolute; left: 0; right: 0; top: 30%; text-align: center; pointer-events: none !important; opacity: 0; }
+    #capa.ver { animation: capa 3.2s ease forwards; }
+    @keyframes capa { 0% { opacity: 0; transform: translateY(10px); } 15% { opacity: 1; transform: none; } 75% { opacity: 1; } 100% { opacity: 0; } }
+    #capa .n { font-family: Impact, "Arial Narrow Bold", "Arial Black", sans-serif; font-weight: 900; font-size: clamp(30px, 8vw, 46px); color: var(--crema);
+      letter-spacing: .03em; text-shadow: 0 2px 18px rgba(0,0,0,.9); }
+    #capa .d { font-size: 13px; color: #f0dcc4; letter-spacing: .08em; text-shadow: 0 1px 10px rgba(0,0,0,.9); margin-top: 4px; }
+    .paso-tit { font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--verde); margin-bottom: 6px; }
+    .puntos { display: flex; gap: 6px; align-items: center; flex: 1 1 auto; }
+    .puntos i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,.2); }
+    .puntos i.hecho { background: rgba(125,245,200,.5); } .puntos i.activo { background: var(--verde); width: 18px; border-radius: 4px; }
+    #panelSub .acciones .boton { flex: 0 0 auto; }
+    #panelSub.plegado .paso-tit { display: none; }
 
     /* ---------- Pasaporte ---------- */
     #pasaporte { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 16px; background: rgba(0,0,0,.55); }
@@ -220,25 +235,34 @@
       <button class="ico vidrio" id="btnPasaporte2" title="Pasaporte" aria-label="Pasaporte">🛂</button>
     </div>
     <div id="prof" class="vidrio num" aria-hidden="true">
-      <div><b>PROF.</b><span id="sProf">−0,30 m</span></div>
+      <div><b>PROF.</b><span id="sProf">0,00 m</span></div>
+      <div><b>ESCALA</b><span id="sEscala">×10</span></div>
       <div><b>HIFAS</b><span id="sHifas">—</span></div>
-      <div><b>PULSOS</b><span id="sPulsos">—</span></div>
     </div>
+    <div id="capa" aria-live="polite"><div class="n" id="capaN"></div><div class="d" id="capaD"></div></div>
     <div id="panelSub" class="vidrio">
       <button class="pliegue" id="plegarSub" aria-label="Plegar o desplegar"></button>
+      <div class="paso-tit" id="pasoTit"></div>
       <p class="grande" id="fraseSub"></p>
-      <div class="leyenda">
+      <div class="leyenda" id="leyendaSub">
         <span><i style="background:var(--am);color:var(--am)"></i>Hongos AM</span>
         <span><i style="background:var(--ecm);color:var(--ecm)"></i>Hongos EcM</span>
+        <span><i style="background:#fff1b8;color:#fff1b8"></i>Carbono: planta → hongo</span>
+        <span><i style="background:#62c3ff;color:#62c3ff"></i>Agua y nutrientes: hongo → planta</span>
         <span><i style="background:var(--raro);color:var(--raro)"></i>Rareza alta</span>
-        <span><i style="background:#fff;color:#fff"></i>Intercambio de nutrientes</span>
       </div>
-      <div class="acciones"><button class="boton primario" id="btnSubir" style="flex-basis:100%">⬆ Volver a la superficie</button></div>
-      <div class="pie-datos">Representación visual, no a escala: una hifa real mide de 2 a 20 micrómetros de ancho. La cantidad de filamentos sigue la densidad de hifas del lugar, los colores siguen la riqueza AM y EcM, y los puntos violetas, la rareza. Arrastrá para mirar alrededor.</div>
+      <div class="acciones">
+        <div class="puntos" id="puntos"></div>
+        <button class="boton" id="btnSaltar">Saltar</button>
+        <button class="boton primario" id="btnSig">Siguiente ›</button>
+        <button class="boton primario oculto" id="btnSubir" style="flex-basis:100%">⬆ Volver a la superficie</button>
+      </div>
+      <div class="pie-datos" id="pieSub">Representación visual, no a escala real: una hifa mide de 2 a 20 micrómetros de ancho. La cantidad de filamentos sigue la densidad de hifas del lugar, los colores siguen la riqueza AM y EcM, y los puntos violetas, la rareza.</div>
     </div>
   </div>
 
   <div id="ficha" class="vidrio oculto" role="dialog" aria-label="Hongo observado"></div>
+  <div id="fundido" aria-hidden="true"></div>
   <div id="telon" aria-hidden="true"><div class="txt" id="telonTxt">Bajando al subsuelo</div></div>
   <div id="pasaporte" class="oculto" role="dialog" aria-label="Pasaporte de territorios">
     <div class="caja">
@@ -251,8 +275,14 @@
   <div id="aviso" class="vidrio" role="status" aria-live="polite"></div>
 
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script type="importmap">{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js", "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/" } }</script>
   <script type="module">
-    import * as THREE from "https://unpkg.com/three@0.160.0/build/three.module.js";
+    import * as THREE from "three";
+    import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+    import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+    import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+    import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
+    import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 
     // =====================================================================
     // Lugares preparados
@@ -563,215 +593,557 @@
     function cerrarFicha() { $("ficha").classList.add("oculto"); $("panel").classList.remove("oculto"); }
 
     // =====================================================================
-    // Subsuelo: red de micelio generada con los datos
+    // Subsuelo: bajada por capas, red de micelio generada con los datos,
+    // raíces por dentro, intercambio, fructificación, fauna y recorrido guiado
     // =====================================================================
-    let render3 = null, escena = null, camara = null, reloj = new THREE.Clock(), animando = false;
-    let grupoRed = null, pulsos = [], caminos = [], rarosMeshes = [];
+    const SUP = 12;                         // altura de la superficie del suelo en la escena
+    const MICRO = new THREE.Vector3(400, 0, 0);   // dónde vive la escena microscópica
+    let render3 = null, composer = null, bloom = null, escena = null, camara = null, reloj = new THREE.Clock(), animando = false;
+    let calidadAlta = true, calidadFija = /calidad=alta/.test(location.search), muestrasFps = [], grupoRed = null, pulsos = [], caminos = [], rarosMeshes = [], raices = [], puntasRaiz = [];
+    let fauna = [], motas = null, hongo = null, esporas = null, cordones = null, capasLuz = [], tipoDom = "ecm", datosSub = null;
     const mirada = { yaw: 0, pitch: -0.15, yawObj: 0, pitchObj: -0.15 };
+    const viaje = { activo: false };          // movimiento de cámara del recorrido
+    const objetivo = new THREE.Vector3();     // hacia dónde mira la cámara en el recorrido
+    let paso = -1, modoLibre = false, tPaso = 0, tRecorrido = 0, autoAvance = null;
 
     function azar(semilla) { let s = semilla >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+    const suave = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
 
     function iniciarTres() {
       if (render3) return true;
-      try {
-        render3 = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
-      } catch (e) { avisar("Tu dispositivo no pudo dibujar el subsuelo en 3D"); return false; }
-      render3.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+      try { render3 = new THREE.WebGLRenderer({ antialias: false, powerPreference: "high-performance" }); }
+      catch (e) { avisar("Tu dispositivo no pudo dibujar el subsuelo en 3D"); return false; }
+      render3.setPixelRatio(Math.min(1.75, window.devicePixelRatio || 1));
       render3.setSize(innerWidth, innerHeight);
+      render3.toneMapping = THREE.ACESFilmicToneMapping; render3.toneMappingExposure = 1.05;
       $("sub").appendChild(render3.domElement);
-      camara = new THREE.PerspectiveCamera(68, innerWidth / innerHeight, 0.05, 140);
-      addEventListener("resize", () => { if (!render3) return; render3.setSize(innerWidth, innerHeight); camara.aspect = innerWidth / innerHeight; camara.updateProjectionMatrix(); });
-      // Arrastrar para mirar
-      let arr = null;
-      const sub = $("sub");
-      sub.addEventListener("pointerdown", e => { arr = { x: e.clientX, y: e.clientY }; sub.setPointerCapture(e.pointerId); });
+      camara = new THREE.PerspectiveCamera(66, innerWidth / innerHeight, 0.02, 160);
+      // Posprocesado: brillo (bloom) y viñeta
+      composer = new EffectComposer(render3);
+      composer.addPass(new RenderPass(new THREE.Scene(), camara));
+      bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth / 2, innerHeight / 2), 1.0, 0.55, 0.22);
+      composer.addPass(bloom);
+      composer.addPass(new ShaderPass({
+        uniforms: { tDiffuse: { value: null }, fuerza: { value: 1.15 } },
+        vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+        fragmentShader: "uniform sampler2D tDiffuse; uniform float fuerza; varying vec2 vUv; void main(){ vec4 c = texture2D(tDiffuse, vUv); float d = distance(vUv, vec2(.5)); c.rgb *= smoothstep(.85, .25, d * fuerza); gl_FragColor = c; }"
+      }));
+      composer.addPass(new OutputPass());
+      addEventListener("resize", () => { if (!render3) return; render3.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight);
+        camara.aspect = innerWidth / innerHeight; camara.updateProjectionMatrix(); });
+      // Arrastrar para mirar; tocar una raíz para verla de cerca
+      let arr = null, movido = 0;
+      const sub = $("sub"), rayo = new THREE.Raycaster(), ptr = new THREE.Vector2();
+      sub.addEventListener("pointerdown", e => { arr = { x: e.clientX, y: e.clientY }; movido = 0; sub.setPointerCapture(e.pointerId); });
       sub.addEventListener("pointermove", e => {
-        if (!arr || giro.activo) return;
-        mirada.yawObj -= (e.clientX - arr.x) * 0.005; mirada.pitchObj = clamp(mirada.pitchObj - (e.clientY - arr.y) * 0.004, -1.2, 1.2);
+        if (!arr) return; movido += Math.abs(e.clientX - arr.x) + Math.abs(e.clientY - arr.y);
+        if (!modoLibre || giro.activo || viaje.activo) { arr = { x: e.clientX, y: e.clientY }; return; }
+        mirada.yawObj -= (e.clientX - arr.x) * 0.005; mirada.pitchObj = clamp(mirada.pitchObj - (e.clientY - arr.y) * 0.004, -1.3, 1.3);
         arr = { x: e.clientX, y: e.clientY };
       });
-      sub.addEventListener("pointerup", () => arr = null); sub.addEventListener("pointercancel", () => arr = null);
+      sub.addEventListener("pointerup", e => {
+        const clic = arr && movido < 8; arr = null;
+        if (!clic || !modoLibre || viaje.activo || !escena) return;
+        ptr.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+        rayo.setFromCamera(ptr, camara);
+        const t = rayo.intersectObjects(raices, false)[0];
+        if (t && t.distance < 30) verRaiz(t.point);
+      });
+      sub.addEventListener("pointercancel", () => arr = null);
       return true;
+    }
+
+    // ---------------------------------------------------------------
+    // Construcción de la escena
+    // ---------------------------------------------------------------
+    function texturaPunto() {
+      const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d");
+      const gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(.25, "rgba(255,255,255,.65)"); gr.addColorStop(1, "rgba(255,255,255,0)");
+      x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c);
     }
 
     function construirSubsuelo(l, d) {
       escena = new THREE.Scene();
       escena.background = new THREE.Color(0x0b0705);
-      escena.fog = new THREE.FogExp2(0x140c07, 0.045);
-      escena.add(new THREE.AmbientLight(0x6a4a34, 1.1));
-      const lampara = new THREE.PointLight(0xffd9a8, 40, 26, 1.6); lampara.name = "lampara"; escena.add(lampara);
+      escena.fog = new THREE.FogExp2(0x140c07, 0.05);
+      composer.passes[0].scene = escena;
+      escena.add(new THREE.AmbientLight(0x6a4a34, 1.5));
+      const sol = new THREE.DirectionalLight(0xdff2d8, 0); sol.position.set(3, 40, 6); sol.name = "sol"; escena.add(sol);
+      const lampara = new THREE.PointLight(0xffd9a8, 30, 22, 1.6); lampara.name = "lampara"; escena.add(lampara);
       const r = azar(l.id.split("").reduce((a, c) => a * 31 + c.charCodeAt(0), 7));
+      datosSub = d;
       const nAM = d ? d.nAM : 0.4, nEcM = d ? d.nEcM : 0.4, nHif = d ? d.nHif : 0.4, nRaro = d ? d.nRaro : 0.2;
-      const pAM = (nAM + 0.05) / (nAM + nEcM + 0.1);   // proporción de hifas AM
-      const L = 70, ANCHO = 34, ALTO = 20;              // volumen de suelo
+      tipoDom = nEcM >= nAM ? "ecm" : "am";
+      const pAM = (nAM + 0.05) / (nAM + nEcM + 0.1);
+      const L = 70, ANCHO = 34, FONDO = -12;
+      const tex = texturaPunto();
       grupoRed = new THREE.Group(); escena.add(grupoRed);
+      raices = []; puntasRaiz = []; fauna = []; capasLuz = [];
 
-      // Granos de suelo y minerales
-      { const n = 3200, pos = new Float32Array(n * 3), col = new Float32Array(n * 3);
+      // ----- Superficie: hojarasca y ramitas -----
+      { const hoja = new THREE.Shape(); hoja.moveTo(0, -.5); hoja.quadraticCurveTo(.32, -.1, 0, .5); hoja.quadraticCurveTo(-.32, -.1, 0, -.5);
+        const geo = new THREE.ShapeGeometry(hoja, 4); const n = 1400;
+        const m = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: .9 }), n);
+        const o = new THREE.Object3D(), col = new THREE.Color();
+        const tonos = l.id === "ibera" ? [0.13, 0.17] : (l.id === "yungas" ? [0.08, 0.22] : [0.06, 0.12]);
         for (let i = 0; i < n; i++) {
-          pos[i * 3] = (r() - .5) * ANCHO * 1.6; pos[i * 3 + 1] = (r() - .5) * ALTO * 1.4; pos[i * 3 + 2] = -r() * L * 1.3 + 12;
-          const t = r(), cl = new THREE.Color().setHSL(0.07 + t * 0.04, 0.35, 0.18 + t * 0.25);
+          o.position.set((r() - .5) * ANCHO * (i < 500 ? .7 : 1.6), SUP + r() * 1.3, i < 500 ? 12 - r() * 22 : -r() * L * 1.2 + 14);
+          o.rotation.set(-Math.PI / 2 + (r() - .5) * .9, r() * 6.28, (r() - .5) * .9); const s = .35 + r() * .5; o.scale.set(s, s, s);
+          o.updateMatrix(); m.setMatrixAt(i, o.matrix);
+          m.setColorAt(i, col.setHSL(tonos[0] + r() * (tonos[1] - tonos[0]), .45 + r() * .2, .16 + r() * .2));
+        }
+        escena.add(m);
+        const ramita = new THREE.CylinderGeometry(.03, .045, 1, 5), matR = new THREE.MeshStandardMaterial({ color: 0x5a4130, roughness: 1 });
+        for (let i = 0; i < 70; i++) { const t = new THREE.Mesh(ramita, matR); t.scale.y = .8 + r() * 2.2;
+          t.position.set((r() - .5) * ANCHO * 1.4, SUP + .2 + r() * .9, -r() * L + 12); t.rotation.set(Math.PI / 2 + (r() - .5) * .5, 0, r() * 6.28); escena.add(t); }
+        // Haces de luz que entran desde arriba (solo se ven al principio)
+        const haz = new THREE.CylinderGeometry(.3, 1.6, 14, 16, 1, true);
+        for (let i = 0; i < 7; i++) { const h = new THREE.Mesh(haz, new THREE.MeshBasicMaterial({ color: 0xd8f3d0, transparent: true, opacity: .05, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+          h.position.set((i % 2 ? 1 : -1) * (5 + r() * 9), SUP + 6, -6 - r() * 26); h.rotation.z = (r() - .5) * .35; escena.add(h); capasLuz.push(h); }
+      }
+      // ----- Granos de suelo: más densos y oscuros en el humus -----
+      { const n = 4200, pos = new Float32Array(n * 3), col = new Float32Array(n * 3);
+        for (let i = 0; i < n; i++) {
+          const y = r() < .35 ? SUP - r() * 6 : FONDO + r() * (SUP - FONDO);
+          pos.set([(r() - .5) * ANCHO * 1.6, y, -r() * L * 1.3 + 14], i * 3);
+          const humus = y > SUP - 6, t = r(), cl = new THREE.Color().setHSL(0.07 + t * 0.04, humus ? .25 : .35, humus ? .08 + t * .12 : .17 + t * .24);
           col.set([cl.r, cl.g, cl.b], i * 3);
         }
         const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(pos, 3)); g.setAttribute("color", new THREE.BufferAttribute(col, 3));
-        escena.add(new THREE.Points(g, new THREE.PointsMaterial({ size: 0.09, vertexColors: true, transparent: true, opacity: .9 }))); }
+        escena.add(new THREE.Points(g, new THREE.PointsMaterial({ size: 0.09, vertexColors: true }))); }
       // Piedritas
       { const geo = new THREE.IcosahedronGeometry(1, 0), mat = new THREE.MeshStandardMaterial({ color: 0x4a3a2c, roughness: 1, flatShading: true });
-        for (let i = 0; i < 26; i++) { const m = new THREE.Mesh(geo, mat); const s = 0.2 + r() * 0.9;
+        for (let i = 0; i < 30; i++) { const m = new THREE.Mesh(geo, mat); const s = 0.2 + r() * 0.9;
           m.scale.set(s * (0.7 + r()), s * (0.5 + r() * .6), s * (0.7 + r())); m.rotation.set(r() * 3, r() * 3, r() * 3);
-          m.position.set((r() - .5) * ANCHO, (r() - .5) * ALTO, -r() * L + 8); escena.add(m); } }
+          m.position.set((r() - .5) * ANCHO, FONDO + r() * (SUP - 3 - FONDO), -r() * L + 8); escena.add(m); } }
 
-      // Raíces que bajan desde arriba
-      const puntas = [];
+      // ----- Raíces, con manto de hongo EcM en algunas puntas -----
       const matRaiz = new THREE.MeshStandardMaterial({ color: 0x7a5236, roughness: .85 });
+      const matManto = new THREE.MeshBasicMaterial({ color: 0x5ff2c4, transparent: true, opacity: .32, blending: THREE.AdditiveBlending, depthWrite: false });
+      const geoManto = new THREE.CapsuleGeometry(.2, .55, 4, 10);
+      const puntos = [];
       function raiz(origen, dir, grosor, pasos, nivel) {
         const pts = [origen.clone()]; let p = origen.clone(), v = dir.clone();
         for (let i = 0; i < pasos; i++) {
           v.add(new THREE.Vector3((r() - .5) * .5, (r() - .7) * .25, (r() - .5) * .5)).normalize();
-          p = p.clone().addScaledVector(v, 1.1); pts.push(p);
-          if (nivel < 2 && r() < 0.16) raiz(p, new THREE.Vector3(r() - .5, -r() * .6, r() - .5).normalize(), grosor * .55, Math.floor(pasos * .6), nivel + 1);
+          p = p.clone().addScaledVector(v, 1.1); if (p.y < FONDO + 1) break; pts.push(p);
+          if (nivel < 2 && r() < 0.18) raiz(p, new THREE.Vector3(r() - .5, -r() * .6, r() - .5).normalize(), grosor * .55, Math.floor(pasos * .6), nivel + 1);
         }
-        const curva = new THREE.CatmullRomCurve3(pts);
-        const tubo = new THREE.TubeGeometry(curva, pasos * 3, grosor, 6, false);
-        escena.add(new THREE.Mesh(tubo, matRaiz));
-        puntas.push(...pts.slice(Math.floor(pts.length * .4)));
+        if (pts.length < 3) return;
+        const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), pts.length * 3, grosor, 6, false), matRaiz);
+        escena.add(m); raices.push(m);
+        puntos.push(...pts.slice(Math.floor(pts.length * .4)));
+        // Punta de la raíz
+        const fin = pts[pts.length - 1], dirFin = fin.clone().sub(pts[pts.length - 2]).normalize();
+        const punta = { pos: fin.clone(), dir: dirFin, manto: null };
+        if (nivel > 0 && r() < .25 + nEcM * .6) {
+          const mm = new THREE.Mesh(geoManto, matManto); mm.position.copy(fin).addScaledVector(dirFin, -.25);
+          mm.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dirFin); mm.scale.setScalar(grosor / .2 * 1.15 + .3);
+          escena.add(mm); punta.manto = mm;
+        }
+        puntasRaiz.push(punta);
       }
       const nRaices = 9 + Math.round(nHif * 6);
       for (let i = 0; i < nRaices; i++)
-        raiz(new THREE.Vector3((r() - .5) * ANCHO, ALTO / 2 + 2, -r() * L + 6), new THREE.Vector3((r() - .5) * .3, -1, (r() - .5) * .3).normalize(), 0.22 + r() * .2, 14 + Math.floor(r() * 8), 0);
+        raiz(new THREE.Vector3((r() - .5) * ANCHO, SUP + .4, -r() * L + 6), new THREE.Vector3((r() - .5) * .3, -1, (r() - .5) * .3).normalize(), 0.22 + r() * .2, 16 + Math.floor(r() * 8), 0);
 
-      // Hifas: caminatas al azar que nacen en las raíces
+      // ----- Hifas -----
       const segPos = [], segCol = [];
       const cAM = new THREE.Color(0xffcf7a), cEcM = new THREE.Color(0x5ff2c4);
       caminos = [];
       function hifa(inicio, tipo, pasos, nivel) {
         const camino = [inicio.clone()]; let p = inicio.clone();
         let v = new THREE.Vector3(r() - .5, r() - .5, r() - .5).normalize();
-        const recto = tipo === "am" ? .22 : .45;     // las AM exploran más lejos; las EcM se ramifican más cerca
-        const paso = tipo === "am" ? .55 : .38;
-        const c = tipo === "am" ? cAM : cEcM;
+        const recto = tipo === "am" ? .22 : .45, largo = tipo === "am" ? .55 : .38, c = tipo === "am" ? cAM : cEcM;
         for (let i = 0; i < pasos; i++) {
           v.add(new THREE.Vector3((r() - .5) * recto * 2, (r() - .5) * recto * 2, (r() - .5) * recto * 2)).normalize();
-          const q = p.clone().addScaledVector(v, paso);
-          const brillo = 0.55 + 0.45 * (1 - i / pasos);
+          const q = p.clone().addScaledVector(v, largo); if (q.y > SUP - .2) { v.y = -Math.abs(v.y); continue; }
+          const brillo = 0.35 + 0.4 * (1 - i / pasos);
           segPos.push(p.x, p.y, p.z, q.x, q.y, q.z);
           segCol.push(c.r * brillo, c.g * brillo, c.b * brillo, c.r * brillo * .8, c.g * brillo * .8, c.b * brillo * .8);
           camino.push(q); p = q;
-          const pr = tipo === "ecm" ? 0.09 : 0.045;
-          if (nivel < 3 && r() < pr) hifa(p, tipo, Math.floor(pasos * (0.4 + r() * .4)), nivel + 1);
+          if (nivel < 3 && r() < (tipo === "ecm" ? 0.09 : 0.045)) hifa(p, tipo, Math.floor(pasos * (0.4 + r() * .4)), nivel + 1);
         }
         if (camino.length > 6) caminos.push({ pts: camino, tipo });
       }
       const nHifas = Math.round(90 + nHif * 520);
       for (let i = 0; i < nHifas; i++) {
+        // Las EcM salen de las puntas con manto; las AM, de cualquier parte de la raíz
         const tipo = r() < pAM ? "am" : "ecm";
-        const inicio = puntas.length && r() < .85 ? puntas[Math.floor(r() * puntas.length)].clone()
-          : new THREE.Vector3((r() - .5) * ANCHO, (r() - .5) * ALTO, -r() * L + 6);
+        const conManto = puntasRaiz.filter(p => p.manto);
+        let inicio;
+        if (tipo === "ecm" && conManto.length && r() < .5) inicio = conManto[Math.floor(r() * conManto.length)].pos.clone();
+        else if (puntos.length && r() < .85) inicio = puntos[Math.floor(r() * puntos.length)].clone();
+        else inicio = new THREE.Vector3((r() - .5) * ANCHO, FONDO + r() * (SUP - FONDO - 2), -r() * L + 6);
         hifa(inicio, tipo, 14 + Math.floor(r() * 30), 0);
       }
-      // Cordones (rizomorfos) de los hongos EcM: pocos, gruesos y largos
-      const nCordones = Math.round(nEcM * 10);
-      const matCordon = new THREE.MeshBasicMaterial({ color: 0x5ff2c4, transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false });
-      for (let i = 0; i < nCordones; i++) {
-        const pts = []; let p = new THREE.Vector3((r() - .5) * ANCHO, (r() - .5) * ALTO * .6, -r() * L + 4);
+      const g = new THREE.BufferGeometry();
+      g.setAttribute("position", new THREE.Float32BufferAttribute(segPos, 3));
+      g.setAttribute("color", new THREE.Float32BufferAttribute(segCol, 3));
+      grupoRed.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: .9, blending: THREE.AdditiveBlending, depthWrite: false })));
+      // Cordones de los hongos EcM (rizomorfos)
+      const matCordon = new THREE.MeshBasicMaterial({ color: 0x3fcfa4, transparent: true, opacity: .5, blending: THREE.AdditiveBlending, depthWrite: false });
+      for (let i = 0; i < Math.round(nEcM * 10); i++) {
+        const pts = []; let p = new THREE.Vector3((r() - .5) * ANCHO, FONDO * .5 + r() * 8, -r() * L + 4);
         let v = new THREE.Vector3(r() - .5, (r() - .5) * .3, r() - .5).normalize();
         for (let k = 0; k < 22; k++) { v.add(new THREE.Vector3((r() - .5) * .3, (r() - .5) * .15, (r() - .5) * .3)).normalize(); p = p.clone().addScaledVector(v, 1.3); pts.push(p); }
         escena.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 60, 0.05, 5, false), matCordon));
         caminos.push({ pts, tipo: "ecm" });
       }
-      const g = new THREE.BufferGeometry();
-      g.setAttribute("position", new THREE.Float32BufferAttribute(segPos, 3));
-      g.setAttribute("color", new THREE.Float32BufferAttribute(segCol, 3));
-      const lineas = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: .85, blending: THREE.AdditiveBlending, depthWrite: false }));
-      grupoRed.add(lineas);
 
-      // Pulsos de intercambio que viajan por las hifas
-      const texPunto = (() => { const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d");
-        const gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(.25, "rgba(255,255,255,.7)"); gr.addColorStop(1, "rgba(255,255,255,0)");
-        x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
-      const nPulsos = Math.round(50 + nHif * 160);
+      // ----- Pulsos en dos sentidos: carbono (sale de la raíz) y nutrientes (vuelven a la raíz) -----
+      const nPulsos = Math.round(70 + nHif * 200);
       pulsos = [];
       const pp = new Float32Array(nPulsos * 3), pc = new Float32Array(nPulsos * 3);
+      const cCarb = new THREE.Color(0xfff1b8).multiplyScalar(1.6), cNutr = new THREE.Color(0x62c3ff).multiplyScalar(1.7);
       for (let i = 0; i < nPulsos; i++) {
-        const cam = caminos[Math.floor(r() * caminos.length)];
-        pulsos.push({ cam, t: r(), vel: 0.08 + r() * 0.18, tipo: cam.tipo });
-        const c = cam.tipo === "am" ? new THREE.Color(0xfff1cc) : new THREE.Color(0xd8fff2); pc.set([c.r, c.g, c.b], i * 3);
+        const cam = caminos[Math.floor(r() * caminos.length)], carb = r() < .5;
+        pulsos.push({ cam, t: r(), vel: 0.07 + r() * 0.16, sentido: carb ? 1 : -1 });
+        const c = carb ? cCarb : cNutr; pc.set([c.r, c.g, c.b], i * 3);
       }
       const gp = new THREE.BufferGeometry(); gp.setAttribute("position", new THREE.BufferAttribute(pp, 3)); gp.setAttribute("color", new THREE.BufferAttribute(pc, 3));
-      const puntosPulso = new THREE.Points(gp, new THREE.PointsMaterial({ size: 0.42, map: texPunto, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+      const puntosPulso = new THREE.Points(gp, new THREE.PointsMaterial({ size: 0.38, map: tex, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
       puntosPulso.name = "pulsos"; grupoRed.add(puntosPulso);
 
-      // Nodos raros: más cuanto mayor es la rareza del lugar
+      // ----- Nodos raros -----
       rarosMeshes = [];
-      const nRaros = Math.round(2 + nRaro * 14);
-      const geoR = new THREE.SphereGeometry(0.16, 12, 12);
-      for (let i = 0; i < nRaros; i++) {
+      const geoR = new THREE.SphereGeometry(0.15, 12, 12);
+      for (let i = 0; i < Math.round(2 + nRaro * 14); i++) {
         const cam = caminos[Math.floor(r() * caminos.length)], pt = cam.pts[Math.floor(cam.pts.length * (0.3 + r() * 0.6))];
-        const m = new THREE.Mesh(geoR, new THREE.MeshBasicMaterial({ color: 0xd68bff, transparent: true, blending: THREE.AdditiveBlending }));
+        const m = new THREE.Mesh(geoR, new THREE.MeshBasicMaterial({ color: new THREE.Color(0xd68bff).multiplyScalar(1.6) }));
         m.position.copy(pt); m.userData.fase = r() * 6.28; escena.add(m); rarosMeshes.push(m);
-        const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: texPunto, color: 0xd68bff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
-        halo.scale.set(1.4, 1.4, 1); m.add(halo);
       }
-      // Recorrido de la cámara
-      camara.position.set(0, 0, 10);
+
+      // ----- Fructificación: hongo con sombrero (EcM) o esporas en el suelo (AM) -----
+      const P = new THREE.Vector3(3, SUP - 1.5, -22);
+      hongo = null; esporas = null; cordones = null;
+      if (tipoDom === "ecm") {
+        // Hifas que convergen hacia el primordio
+        const cp = [], cc = [];
+        for (let i = 0; i < 70; i++) {
+          let p = P.clone().add(new THREE.Vector3((r() - .5) * 16, -r() * 12, (r() - .5) * 16));
+          for (let k = 0; k < 18; k++) { const q = p.clone().lerp(P, .14 + r() * .06).add(new THREE.Vector3((r() - .5) * .4, (r() - .5) * .4, (r() - .5) * .4));
+            cp.push(p.x, p.y, p.z, q.x, q.y, q.z); const b = .4 + k / 18; cc.push(.37 * b, .95 * b, .77 * b, .37 * b, .95 * b, .77 * b); p = q; }
+        }
+        const gc = new THREE.BufferGeometry(); gc.setAttribute("position", new THREE.Float32BufferAttribute(cp, 3)); gc.setAttribute("color", new THREE.Float32BufferAttribute(cc, 3));
+        cordones = new THREE.LineSegments(gc, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
+        escena.add(cordones);
+        // Hongo: pie y sombrero hechos por revolución
+        hongo = new THREE.Group(); hongo.position.copy(P);
+        const pie = new THREE.LatheGeometry([[.0, 0], [.5, 0], [.42, .6], [.36, 2.4], [.32, 3.6], [.0, 3.6]].map(([x, y]) => new THREE.Vector2(x, y)), 24);
+        const somb = new THREE.LatheGeometry([[0, 4.6], [.9, 4.5], [1.7, 4.1], [2.25, 3.55], [2.3, 3.35], [2.05, 3.3], [.36, 3.55], [0, 3.55]].map(([x, y]) => new THREE.Vector2(x, y)), 36);
+        const colSomb = l.id === "fuego" || l.id === "nahuel" ? 0xb8562c : 0x9a6a3c;
+        hongo.add(new THREE.Mesh(pie, new THREE.MeshStandardMaterial({ color: 0xe9dcc4, roughness: .7 })));
+        const ms = new THREE.Mesh(somb, new THREE.MeshStandardMaterial({ color: colSomb, roughness: .55, side: THREE.DoubleSide })); hongo.add(ms);
+        const brilloBase = new THREE.Mesh(new THREE.SphereGeometry(.55, 16, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color(0x5ff2c4).multiplyScalar(.9), transparent: true, opacity: .8 }));
+        brilloBase.name = "primordio"; hongo.add(brilloBase);
+        hongo.scale.setScalar(0.001); escena.add(hongo);
+      } else {
+        // Esporas de hongos AM: esferas grandes en racimos, pegadas a las hifas
+        const n = 46, geoE = new THREE.SphereGeometry(.16, 14, 12);
+        esporas = new THREE.InstancedMesh(geoE, new THREE.MeshStandardMaterial({ color: 0xd99a3a, emissive: 0xffb347, emissiveIntensity: .4, roughness: .35 }), n);
+        const o = new THREE.Object3D(); esporas.userData.base = [];
+        const C = new THREE.Vector3(-3, 1, -20);
+        for (let i = 0; i < n; i++) {
+          const racimo = Math.floor(i / 12), cr = C.clone().add(new THREE.Vector3(racimo * 2.2 - 3, (racimo % 2) * 1.5, racimo * -1.3));
+          o.position.copy(cr).add(new THREE.Vector3((r() - .5) * 1.2, (r() - .5) * 1.2, (r() - .5) * 1.2)); const s = .6 + r() * .9; o.scale.setScalar(s);
+          o.updateMatrix(); esporas.setMatrixAt(i, o.matrix); esporas.userData.base.push({ p: o.position.clone(), s });
+        }
+        esporas.userData.centro = C.clone().add(new THREE.Vector3(0, .6, -2));
+        escena.add(esporas);
+      }
+
+      // ----- Fauna del suelo -----
+      const camino0 = [new THREE.Vector3(0, 2, 6), new THREE.Vector3(0, 0, -10)];
+      function cerca() { return new THREE.Vector3((r() - .5) * 10, -2 + r() * 8, 6 - r() * 34); }
+      const matCol = new THREE.MeshStandardMaterial({ color: 0x9fb0c4, emissive: 0x182430, roughness: .6 });
+      for (let i = 0; i < 7; i++) {   // colémbolos
+        const g = new THREE.Group();
+        const cuerpo = new THREE.Mesh(new THREE.CapsuleGeometry(.07, .26, 4, 8), matCol); cuerpo.rotation.z = Math.PI / 2; g.add(cuerpo);
+        const cab = new THREE.Mesh(new THREE.SphereGeometry(.08, 10, 8), matCol); cab.position.x = .22; g.add(cab);
+        const ant = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(.27, .02, .03), new THREE.Vector3(.45, .16, .1), new THREE.Vector3(.27, .02, -.03), new THREE.Vector3(.45, .16, -.1)]);
+        g.add(new THREE.LineSegments(ant, new THREE.LineBasicMaterial({ color: 0xcfdcee })));
+        g.position.copy(cerca()); g.rotation.y = r() * 6.28;
+        escena.add(g); fauna.push({ tipo: "colembolo", g, base: g.position.clone(), salto: -1, fase: r() * 6 });
+      }
+      const matAc = new THREE.MeshStandardMaterial({ color: 0x8a3424, emissive: 0x1a0603, roughness: .5 });
+      for (let i = 0; i < 9; i++) {   // ácaros
+        const g = new THREE.Group(); g.add(new THREE.Mesh(new THREE.SphereGeometry(.07, 10, 8), matAc));
+        const pts = []; for (let k = 0; k < 8; k++) { const a = (k % 4) / 3 * 1.6 - .8, s = k < 4 ? 1 : -1; pts.push(new THREE.Vector3(0, 0, 0), new THREE.Vector3(Math.cos(a) * .14, -.05, s * .13)); }
+        g.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0x8a3020 })));
+        g.position.copy(cerca()); escena.add(g); fauna.push({ tipo: "acaro", g, dir: new THREE.Vector3(r() - .5, 0, r() - .5).normalize(), fase: r() * 6 });
+      }
+      { // lombriz: un tubo que se rehace en cada cuadro siguiendo una curva
+        const mat = new THREE.MeshStandardMaterial({ color: 0x9a5a54, roughness: .5, emissive: 0x100504 });
+        const m = new THREE.Mesh(new THREE.BufferGeometry(), mat); escena.add(m);
+        fauna.push({ tipo: "lombriz", g: m, t: r() * 10, y: 3 + r() * 3, z: -6 - r() * 10 });
+      }
+      // ----- Motas flotando (polvo y agua) -----
+      { const n = 500, pos = new Float32Array(n * 3);
+        for (let i = 0; i < n; i++) pos.set([(r() - .5) * 26, FONDO + r() * (SUP + 4 - FONDO), -r() * 50 + 10], i * 3);
+        const gm = new THREE.BufferGeometry(); gm.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+        motas = new THREE.Points(gm, new THREE.PointsMaterial({ size: .07, map: tex, color: 0xcfe6ff, transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false }));
+        escena.add(motas); }
+
+      construirMicro(r);
       escena.userData = { L, segs: segPos.length / 6, pulsos: nPulsos };
       $("sHifas").textContent = (segPos.length / 6).toLocaleString("es-AR") + " tramos";
-      $("sPulsos").textContent = nPulsos.toLocaleString("es-AR");
     }
 
-    let tRecorrido = 0, sigNota = 0;
+    // ----- Escena microscópica: células de la raíz con arbúsculos (AM) -----
+    function construirMicro(r) {
+      const g = new THREE.Group(); g.position.copy(MICRO); g.name = "micro";
+      const celda = new THREE.CylinderGeometry(1.15, 1.15, 2.6, 6, 1, true);
+      const matCel = new THREE.MeshStandardMaterial({ color: 0x6f8f52, transparent: true, opacity: .05, side: THREE.DoubleSide, roughness: .4, depthWrite: false });
+      const matBorde = new THREE.LineBasicMaterial({ color: 0x7fa862, transparent: true, opacity: .3 });
+      const bordes = new THREE.EdgesGeometry(celda);
+      const matArb = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffcf7a).multiplyScalar(1.05) });
+      for (let fila = -2; fila <= 2; fila++) for (let col = -3; col <= 3; col++) {
+        const x = col * 2.0, z = fila * 2.3 + (col % 2 ? 1.15 : 0);
+        const c = new THREE.Mesh(celda, matCel); c.position.set(x, 0, z); c.rotation.x = Math.PI / 2; c.rotation.z = Math.PI / 2; g.add(c);
+        const b = new THREE.LineSegments(bordes, matBorde); b.position.copy(c.position); b.rotation.copy(c.rotation); g.add(b);
+        if (r() < .45) {   // arbúsculo: arbolito ramificado dentro de la célula
+          const base = new THREE.Vector3(x, -.9, z);
+          (function rama(p, dir, largo, nivel) {
+            const q = p.clone().addScaledVector(dir, largo);
+            const t = new THREE.Mesh(new THREE.CylinderGeometry(.035 / (nivel + 1) + .008, .05 / (nivel + 1) + .01, largo, 5), matArb);
+            t.position.copy(p).lerp(q, .5); t.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize()); g.add(t);
+            if (nivel < 4) for (let k = 0; k < 2 + (nivel < 2 ? 1 : 0); k++)
+              rama(q, dir.clone().add(new THREE.Vector3((r() - .5) * 1.4, .3 + r() * .3, (r() - .5) * 1.4)).normalize(), largo * .62, nivel + 1);
+          })(base, new THREE.Vector3(0, 1, 0), .55, 0);
+        } else if (r() < .25) {   // vesícula: reserva de lípidos
+          const v = new THREE.Mesh(new THREE.SphereGeometry(.35, 14, 12), new THREE.MeshBasicMaterial({ color: 0xc9a25a, transparent: true, opacity: .6 }));
+          v.scale.set(1, .75, 1.3); v.position.set(x, 0, z); g.add(v);
+        }
+      }
+      // Hifa que entra desde afuera de la raíz
+      const pts = []; for (let k = 0; k <= 30; k++) pts.push(new THREE.Vector3(-8 + k * .3, -2.2 + Math.sin(k * .5) * .25, -1 + Math.cos(k * .3) * .4));
+      g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 60, .06, 6), matArb));
+      g.add(new THREE.PointLight(0xfff0d0, 6, 14, 1.5));
+      escena.add(g);
+    }
+
+    // ---------------------------------------------------------------
+    // Recorrido guiado
+    // ---------------------------------------------------------------
+    const CAPAS_SUELO = [
+      { hasta: SUP + 1.4, n: "Superficie", d: "el piso del bosque" },
+      { hasta: SUP - .2, n: "Hojarasca", d: "0 a 5 cm · hojas y ramitas que se descomponen" },
+      { hasta: SUP - 6, n: "Humus", d: "5 a 15 cm · materia orgánica oscura" },
+      { hasta: -99, n: "Suelo con raíces", d: "15 a 40 cm · donde vive la red" }
+    ];
+    let capaActual = "";
+    function mostrarCapa(y) {
+      let c = CAPAS_SUELO[CAPAS_SUELO.length - 1];
+      for (const k of CAPAS_SUELO) if (y > k.hasta) { c = k; break; }
+      if (c.n === capaActual) return; capaActual = c.n;
+      $("capaN").textContent = c.n; $("capaD").textContent = c.d;
+      const el = $("capa"); el.classList.remove("ver"); void el.offsetWidth; el.classList.add("ver");
+    }
+    function volarCam(pos, mira, dur, alTerminar) {
+      viaje.activo = true; viaje.t = 0; viaje.dur = dur; viaje.alTerminar = alTerminar;
+      viaje.p0 = camara.position.clone(); viaje.p1 = pos.clone();
+      viaje.m0 = objetivo.clone(); viaje.m1 = mira.clone();
+    }
+    function pasosDelRecorrido() {
+      const d = datosSub, ecm = tipoDom === "ecm";
+      const tip = puntasRaiz.find(p => ecm ? p.manto : !p.manto) || puntasRaiz[0];
+      const dom = ecm ? "ectomicorrícicos (EcM)" : "micorrícicos arbusculares (AM)";
+      return [
+        { tit: "1 · Entrar al suelo", txt: "Atravesamos la hojarasca y el humus. Más abajo, entre las raíces, empieza la red.",
+          ir: () => { camara.position.set(0, SUP + 4.5, 9); objetivo.set(0, SUP, 1); volarCam(new THREE.Vector3(0, 1.5, 7), new THREE.Vector3(0, 0, -12), 8); } },
+        ecm
+          ? { tit: "2 · El manto", txt: "En este lugar predominan los hongos " + dom + ". Envuelven la punta de cada raíz con una funda, el manto, y desde ahí salen las hifas que exploran el suelo.",
+              ir: () => { const p = tip.pos; volarCam(p.clone().add(new THREE.Vector3(2.4, 1.1, 3.0)), p, 3.5); } }
+          : { tit: "2 · Dentro de la raíz", txt: "En este lugar predominan los hongos " + dom + ". Entran en las células de la raíz y forman arbúsculos, ramitas donde planta y hongo intercambian. Escala aproximada: ×1000.",
+              ir: () => { const p = tip.pos; volarCam(p.clone().add(new THREE.Vector3(1, .5, 1.4)), p, 2.4, () => saltarMicro(true)); } },
+        { tit: "3 · El intercambio", txt: "La planta le da al hongo azúcares hechos con la luz del sol (puntos claros). El hongo le devuelve agua, fósforo y nitrógeno (puntos azules). Es un trueque.",
+          ir: () => saltarMicro(false, () => volarCam(new THREE.Vector3(-3, 3, 9), new THREE.Vector3(1, -1, -14), 4)) },
+        ecm
+          ? { tit: "4 · Lo que ves arriba", txt: "Cuando hay condiciones, la red se junta en un punto y forma un hongo que sale a la superficie. Lo que ves en el bosque es solo la punta de esta red.",
+              ir: () => { const P = hongo.position; volarCam(P.clone().add(new THREE.Vector3(-3, -.5, 7)), P.clone().add(new THREE.Vector3(0, .5, 0)), 3, () => {
+                crecerHongo(); setTimeout(() => { if (paso === 3) volarCam(P.clone().add(new THREE.Vector3(-7, 4.5, 13)), P.clone().add(new THREE.Vector3(0, 2.5, 0)), 4); }, 1800); }); } }
+          : { tit: "4 · Esporas", txt: "Los hongos AM no forman hongos con sombrero: se reproducen con esporas grandes que quedan dentro del suelo, como estos racimos dorados.",
+              ir: () => { const C = esporas.userData.centro; volarCam(C.clone().add(new THREE.Vector3(4, 1.6, 7.5)), C, 3.5); } },
+        { tit: "Explorá libremente", txt: d && d.hifas != null
+            ? `En un cubito de 1 cm³ de este suelo habría unos <b>${fmt(d.hifas, 1)} metros</b> de hifas. Riqueza estimada: <b>${fmt(d.am, 0)}</b> AM y <b>${fmt(d.ecm, 0)}</b> EcM cada 100 m². Arrastrá para mirar y tocá una raíz para verla de cerca.`
+            : "No hay datos del modelo para este punto: la red que ves usa valores promedio. Arrastrá para mirar y tocá una raíz para verla de cerca.",
+          ir: () => entrarLibre() }
+      ];
+    }
+    let PASOS = [];
+    function irAPaso(i) {
+      clearTimeout(autoAvance);
+      paso = i; tPaso = 0; const p = PASOS[i];
+      $("pasoTit").textContent = p.tit; $("fraseSub").innerHTML = p.txt;
+      $("puntos").innerHTML = PASOS.map((_, k) => `<i class="${k === i ? "activo" : (k < i ? "hecho" : "")}"></i>`).join("");
+      const ultimo = i === PASOS.length - 1;
+      $("btnSig").classList.toggle("oculto", ultimo); $("btnSaltar").classList.toggle("oculto", ultimo);
+      $("btnSubir").classList.toggle("oculto", !ultimo); $("puntos").classList.toggle("oculto", ultimo);
+      $("leyendaSub").style.display = i === 2 || ultimo ? "" : "none";
+      $("panelSub").classList.remove("plegado");
+      modoLibre = false;
+      // El paso 2 de los AM es el único que ocurre dentro de la célula
+      const esMicro = i === 1 && tipoDom === "am";
+      if (enMicro && !esMicro) saltarMicro(false, () => p.ir()); else p.ir();
+      if (!ultimo) autoAvance = setTimeout(() => { if (paso === i) irAPaso(i + 1); }, [11000, 13000, 12000, 17000][i] || 12500);
+    }
+    function entrarLibre() {
+      if (enMicro) return saltarMicro(false, entrarLibre);
+      // La cámara toma la orientación actual para que no salte
+      const dir = objetivo.clone().sub(camara.position).normalize();
+      mirada.yaw = mirada.yawObj = Math.atan2(-dir.x, -dir.z); mirada.pitch = mirada.pitchObj = Math.asin(clamp(dir.y, -1, 1));
+      libre.base = camara.position.clone(); libre.t = 0;
+      modoLibre = true; viaje.activo = false;
+      clearTimeout(window.__plegar); if (innerWidth < 700) window.__plegar = setTimeout(() => { if (modoLibre) $("panelSub").classList.add("plegado"); }, 9000);
+    }
+    const libre = { base: new THREE.Vector3(), t: 0 };
+    let enMicro = false;
+    function saltarMicro(entrar, despues) {
+      if (entrar === enMicro) { if (despues) despues(); return; }
+      enMicro = entrar;
+      fundido(() => {
+        if (entrar) { $("capa").classList.remove("ver"); camara.position.copy(MICRO).add(new THREE.Vector3(-4.5, 1.6, 4.5)); objetivo.copy(MICRO).add(new THREE.Vector3(0, -.2, 0));
+          volarCam(MICRO.clone().add(new THREE.Vector3(-1.6, .9, 2.6)), MICRO.clone().add(new THREE.Vector3(.6, -.3, 0)), 9);
+          escena.fog.density = .02; $("sEscala").textContent = "×1000"; }
+        else { escena.fog.density = .05; $("sEscala").textContent = "×10"; viaje.activo = false; camara.position.set(-2, 2, 4); objetivo.set(1, -1, -14); camara.lookAt(objetivo); }
+        if (despues) despues();
+      });
+    }
+    function fundido(medio) {
+      const f = $("fundido"); f.classList.add("ver");
+      setTimeout(() => { medio(); f.classList.remove("ver"); }, 320);
+    }
+    function verRaiz(punto) {
+      // En modo libre: tocar una raíz acerca la cámara; si predominan los AM, entra a la célula
+      const tip = puntasRaiz.reduce((a, p) => p.pos.distanceTo(punto) < a.pos.distanceTo(punto) ? p : a, puntasRaiz[0]);
+      modoLibre = false;
+      if (tipoDom === "am") {
+        volarCam(punto.clone().add(new THREE.Vector3(.8, .4, 1.2)), punto, 1.6, () => {
+          saltarMicro(true); avisar("Dentro de la raíz: arbúsculos de hongos AM (×1000)", 3200);
+          setTimeout(() => { if (enMicro) { saltarMicro(false); setTimeout(entrarLibre, 400); } }, 7000);
+        });
+      } else {
+        volarCam(tip.pos.clone().add(new THREE.Vector3(1.5, .7, 1.8)), tip.pos, 2.2, () => {
+          avisar(tip.manto ? "Manto de hongo EcM envolviendo la punta de la raíz" : "Punta de raíz con hifas alrededor", 3200);
+          setTimeout(entrarLibre, 3500);
+        });
+      }
+    }
+    let crecimiento = -1;
+    function crecerHongo() { crecimiento = 0; if (sonido.activo) sonido.toque(1); }
+
+    // ---------------------------------------------------------------
+    // Bucle de animación
+    // ---------------------------------------------------------------
     function animar() {
       if (!animando) return;
       requestAnimationFrame(animar);
-      const dt = Math.min(0.05, reloj.getDelta()); tRecorrido += dt;
-      // La cámara avanza despacio entre las raíces y vuelve a empezar
-      const L = escena.userData.L;
-      const z = 10 - (tRecorrido * 1.1) % (L - 8);
-      camara.position.set(Math.sin(tRecorrido * .17) * 3, Math.sin(tRecorrido * .11) * 1.6, z);
-      if (giro.activo) aplicarGiroSub();
-      mirada.yaw += (mirada.yawObj - mirada.yaw) * 0.08; mirada.pitch += (mirada.pitchObj - mirada.pitch) * 0.08;
-      camara.rotation.set(mirada.pitch, mirada.yaw + Math.sin(tRecorrido * .07) * .15, 0, "YXZ");
-      escena.getObjectByName("lampara").position.copy(camara.position);
-      $("sProf").textContent = "−" + fmt(0.15 + (Math.sin(tRecorrido * .11) * 1.6 + 2) * 0.06, 2) + " m";
-      // Pulsos
+      const dtReal = reloj.getDelta(), dt = Math.min(0.05, dtReal); tRecorrido += dt; tPaso += dt;
+      // Calidad automática: si va lento, se apaga el brillo
+      if (calidadAlta && !calidadFija && muestrasFps.length < 90) { muestrasFps.push(dtReal); if (muestrasFps.length === 90) {
+        const prom = muestrasFps.slice(20).reduce((a, b) => a + b, 0) / 70; if (prom > 1 / 26) { calidadAlta = false; render3.setPixelRatio(1); } } }
+
+      if (viaje.activo) {
+        viaje.t += dt / viaje.dur; const k = suave(Math.min(1, viaje.t));
+        camara.position.lerpVectors(viaje.p0, viaje.p1, k); objetivo.lerpVectors(viaje.m0, viaje.m1, k);
+        camara.lookAt(objetivo);
+        if (viaje.t >= 1) { viaje.activo = false; const f = viaje.alTerminar; viaje.alTerminar = null; if (f) f(); }
+      } else if (modoLibre) {
+        libre.t += dt;
+        camara.position.set(libre.base.x + Math.sin(libre.t * .17) * 2.5, libre.base.y + Math.sin(libre.t * .11) * 1.2, libre.base.z - Math.min(libre.t * .5, 18) - Math.sin(libre.t * .05) * 4);
+        if (giro.activo) aplicarGiroSub();
+        mirada.yaw += (mirada.yawObj - mirada.yaw) * 0.08; mirada.pitch += (mirada.pitchObj - mirada.pitch) * 0.08;
+        camara.rotation.set(mirada.pitch, mirada.yaw, 0, "YXZ");
+        objetivo.copy(camara.position).add(new THREE.Vector3(0, 0, -1).applyEuler(camara.rotation));
+      } else { camara.position.y += Math.sin(tRecorrido * 1.3) * .0015; camara.lookAt(objetivo); }
+
+      // Luz y niebla según la profundidad: arriba, claridad verdosa; abajo, oscuridad
+      const y = camara.position.y, enSuelo = !enMicro;
+      const luzSup = enSuelo ? clamp((y - (SUP - 4)) / 8, 0, 1) : 0;
+      escena.getObjectByName("sol").intensity = luzSup * 1.3;
+      capasLuz.forEach(h => h.material.opacity = .045 * luzSup);
+      escena.background.setRGB(.043 + .07 * luzSup, .027 + .1 * luzSup, .02 + .07 * luzSup);
+      escena.fog.color.copy(escena.background);
+      if (!enMicro) escena.fog.density = .05 - luzSup * .022;
+      { const lp = escena.getObjectByName("lampara"); lp.position.copy(camara.position); lp.intensity = enMicro ? 0 : 7; }
+      if (enSuelo) { mostrarCapa(y); $("sProf").textContent = (y > SUP ? "+" : "−") + fmt(Math.abs(SUP - y) * 0.03, 2) + " m"; }
+      else $("sProf").textContent = "raíz";
+      if (bloom) { bloom.strength = enMicro ? .35 : 1.0 - luzSup * .82; bloom.threshold = .26 + luzSup * .3; }
+
+      // Pulsos: el carbono sale de la raíz; los nutrientes vuelven a ella
       const pts = grupoRed.getObjectByName("pulsos").geometry.attributes.position;
       for (let i = 0; i < pulsos.length; i++) {
         const p = pulsos[i]; p.t += dt * p.vel;
-        if (p.t >= 1) p.t = 0;
-        const a = p.cam.pts, f = p.t * (a.length - 1), k = Math.floor(f), u = f - k, A = a[k], B = a[Math.min(a.length - 1, k + 1)];
+        if (p.t >= 1) p.t -= 1;
+        const tt = p.sentido > 0 ? p.t : 1 - p.t;
+        const a = p.cam.pts, f = tt * (a.length - 1), k = Math.floor(f), u = f - k, A = a[k], B = a[Math.min(a.length - 1, k + 1)];
         pts.setXYZ(i, A.x + (B.x - A.x) * u, A.y + (B.y - A.y) * u, A.z + (B.z - A.z) * u);
       }
       pts.needsUpdate = true;
-      rarosMeshes.forEach(m => { const s = 1 + 0.35 * Math.sin(tRecorrido * 2 + m.userData.fase); m.scale.setScalar(s); });
-      render3.render(escena, camara);
+      rarosMeshes.forEach(m => m.scale.setScalar(1 + 0.35 * Math.sin(tRecorrido * 2 + m.userData.fase)));
+      motas.rotation.y = Math.sin(tRecorrido * .05) * .05; motas.position.y = Math.sin(tRecorrido * .2) * .3;
+
+      // Hongo que crece / esporas que laten
+      if (hongo && crecimiento >= 0 && crecimiento < 1) {
+        crecimiento = Math.min(1, crecimiento + dt / 5);
+        cordones.material.opacity = Math.min(.9, crecimiento * 3);
+        const k = suave(crecimiento); hongo.scale.set(.25 + k * .75, .02 + k * .98, .25 + k * .75);
+        hongo.getObjectByName("primordio").scale.setScalar(1.6 - k);
+      }
+      if (esporas) {
+        const o = new THREE.Object3D();
+        esporas.userData.base.forEach((b, i) => { o.position.copy(b.p); o.scale.setScalar(b.s * (1 + .12 * Math.sin(tRecorrido * 1.6 + i))); o.updateMatrix(); esporas.setMatrixAt(i, o.matrix); });
+        esporas.instanceMatrix.needsUpdate = true;
+      }
+      // Fauna
+      fauna.forEach(b => {
+        if (b.tipo === "colembolo") {
+          if (b.salto >= 0) { b.salto += dt / .45; const s = Math.min(1, b.salto);
+            b.g.position.set(b.base.x + b.dx * s, b.base.y + Math.sin(Math.PI * s) * .9, b.base.z + b.dz * s); b.g.rotation.z = Math.sin(Math.PI * s) * 1.2;
+            if (s >= 1) { b.salto = -1; b.base.copy(b.g.position); b.g.rotation.z = 0; } }
+          else if (Math.random() < dt * .08) saltar(b);
+        } else if (b.tipo === "acaro") {
+          b.dir.applyAxisAngle(new THREE.Vector3(0, 1, 0), (Math.random() - .5) * dt * 3);
+          b.g.position.addScaledVector(b.dir, dt * .18); b.g.lookAt(b.g.position.clone().add(b.dir));
+          b.g.position.y += Math.sin(tRecorrido * 18 + b.fase) * .0015;
+        } else {
+          b.t += dt * .25;
+          const pts = []; for (let k = 0; k < 14; k++) { const s = b.t - k * .09;
+            pts.push(new THREE.Vector3(((s * 2.2) % 40 + 40) % 40 - 20, b.y + Math.sin(s * 1.3) * .8, b.z + Math.cos(s * .9) * 1.2)); }
+          if (Math.abs(pts[0].x - pts[13].x) < 5) { b.g.geometry.dispose(); b.g.geometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 28, .13, 8, false); b.g.visible = true; }
+          else b.g.visible = false;
+        }
+      });
+      if (calidadAlta) composer.render(); else render3.render(escena, camara);
     }
+    function saltar(b) { if (b.salto >= 0) return; b.salto = 0; const a = Math.random() * 6.28; b.dx = Math.cos(a) * 1.4; b.dz = Math.sin(a) * 1.4; }
+    // Cuando el sonido hace un raspado, salta un colémbolo cercano: el bicho que se oye
+    window.__alRaspar = () => { const c = fauna.filter(b => b.tipo === "colembolo"); if (c.length) saltar(c[Math.floor(Math.random() * c.length)]); };
 
     async function bajar() {
       if (!actual) return;
       if (!iniciarTres()) return;
       const l = actual, d = datosActuales || await datosDe(l);
       cerrarFicha(); enVuelo = false;
-      $("telonTxt").textContent = "Bajando al subsuelo";
+      $("telonTxt").textContent = "Entrando al suelo";
       sonido.toque(0.4);
       mapa.easeTo({ zoom: mapa.getZoom() + 1.6, pitch: 30, duration: 1300, essential: true });
       $("telon").classList.add("arriba");
       await new Promise(ok => setTimeout(ok, 1250));
       construirSubsuelo(l, d);
+      enMicro = false; crecimiento = -1; capaActual = ""; muestrasFps = [];
       $("hud").classList.add("oculto"); $("sub").style.display = "block"; $("hudSub").style.display = "block";
-      $("tituloSub").textContent = l.nombre + " · subsuelo";
-      $("fraseSub").innerHTML = d && d.hifas != null
-        ? `En un cubito de 1 cm³ de este suelo habría unos <b>${fmt(d.hifas, 1)} metros</b> de hifas, según el modelo de SPUN. Riqueza estimada: <b>${fmt(d.am, 0)}</b> AM y <b>${fmt(d.ecm, 0)}</b> EcM cada 100 m².`
-        : "No hay datos del modelo para este punto: la red que ves usa valores promedio.";
-      mirada.yaw = mirada.yawObj = 0; mirada.pitch = mirada.pitchObj = -0.15; tRecorrido = 0;
-      animando = true; reloj.getDelta(); animar();
+      $("tituloSub").textContent = l.nombre + " · subsuelo"; $("sEscala").textContent = "×10";
+      PASOS = pasosDelRecorrido();
+      animando = true; reloj.getDelta(); tRecorrido = 0;
+      irAPaso(0); animar();
       sonido.escena("abajo");
       setTimeout(() => $("telon").classList.remove("arriba"), 150);
-      // En pantallas chicas, el panel se pliega solo para dejar ver la red
-      $("panelSub").classList.remove("plegado");
-      clearTimeout(window.__plegar); if (innerWidth < 700) window.__plegar = setTimeout(() => $("panelSub").classList.add("plegado"), 9000);
-      setTimeout(() => { if (sellar(l.id, "subsuelo")) { avisar("¡Sello conseguido: " + l.nombre + "! " + completos() + " de 4", 3600); sonido.sello(); } }, 2200);
+      setTimeout(() => { if (sellar(l.id, "subsuelo")) { avisar("¡Sello conseguido: " + l.nombre + "! " + completos() + " de 4", 3600); sonido.sello(); } }, 8000);
     }
     async function subir() {
+      clearTimeout(autoAvance);
       $("telonTxt").textContent = "Volviendo a la superficie";
       $("telon").classList.add("arriba");
       await new Promise(ok => setTimeout(ok, 1150));
@@ -785,9 +1157,11 @@
     function liberarEscena() {
       if (!escena) return;
       escena.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if (m.map) m.map.dispose(); m.dispose(); }); } });
-      escena = null;
+      escena = null; hongo = null; esporas = null; fauna = [];
     }
     $("btnBajar").onclick = bajar; $("btnSubir").onclick = subir; $("btnSubir2").onclick = subir;
+    $("btnSig").onclick = () => { if (paso < PASOS.length - 1) irAPaso(paso + 1); };
+    $("btnSaltar").onclick = () => irAPaso(PASOS.length - 1);
     $("plegarSub").onclick = () => $("panelSub").classList.toggle("plegado");
 
     // =====================================================================
@@ -921,6 +1295,7 @@
       }
       // Insecto que raspa (estridulación): tren de microchasquidos
       function raspado(t, vol) {
+        setTimeout(() => window.__alRaspar && window.__alRaspar(), Math.max(0, (t - ctx.currentTime) * 1000));
         const tasa = 22 + Math.random() * 40, largo = .25 + Math.random() * .9, n = Math.floor(tasa * largo), frec = 2500 + Math.random() * 3500;
         const dst = paneo(subSeco, Math.random() * 1.6 - .8);
         for (let i = 0; i < n; i++) chasquidoSuelo(dst, t + i / tasa + Math.random() * .004, vol * Math.sin(Math.PI * i / n), frec);
@@ -971,7 +1346,7 @@
     // Enlace directo a un lugar: inmersion.html#ibera
     const directo = LUGARES.find(l => "#" + l.id === location.hash);
     if (directo && mapa) mapa.once("load", () => volarA(directo));
-    window.__inm = { mapa, LUGARES, volarA, bajar, subir, datosDe };
+    window.__inm = { mapa, LUGARES, volarA, bajar, subir, datosDe, irAPaso: i => irAPaso(i), estado: () => ({ paso, modoLibre, enMicro, calidadAlta, tipoDom }), _dbg: () => ({ camara, fauna, objetivo, viaje }), _ver: (pos, mira) => { clearTimeout(autoAvance); modoLibre = false; viaje.activo = false; camara.position.copy(pos); objetivo.copy(mira); } };
   </script>
 </body>
 </html>
