@@ -294,7 +294,7 @@
         intro: "El parque nacional más antiguo de la Argentina. Sus bosques de coihues y lengas viven asociados a hongos ectomicorrícicos (EcM), que envuelven las raíces de los árboles.",
         color: "#5ff2c4", icono: "M20 70 L40 38 L52 54 L64 30 L84 70 Z" },
       { id: "ibera", nombre: "Esteros del Iberá", prov: "Corrientes", lat: -28.53, lng: -57.17, datos: [-28.4, -57.1],
-        camara: { zoom: 12.4, pitch: 66, bearing: 35 },
+        camara: { zoom: 11.9, pitch: 66, bearing: 35 },
         corto: "Humedales, lagunas y pastizales.",
         intro: "Uno de los humedales más grandes de Sudamérica. En sus pastizales y embalsados dominan las plantas que se asocian con hongos micorrícicos arbusculares (AM).",
         color: "#ffcf7a", icono: "M14 62 Q32 52 50 62 T86 62 M14 72 Q32 62 50 72 T86 72 M30 50 L30 34 M38 50 L40 30 M46 50 L44 36" },
@@ -427,23 +427,22 @@
     let mapa = null;
     try {
       mapa = new maplibregl.Map({
-        container: "mapa", center: [-64, -38], zoom: 3.4, pitch: 0, bearing: 0, maxPitch: 85,
+        container: "mapa", center: [-64, -38], zoom: 3.4, pitch: 0, bearing: 0, maxPitch: 85, maxZoom: 14.4, maxTileCacheSize: 600,
         attributionControl: { compact: true },
         style: {
           version: 8,
           sources: {
-            sat: { type: "raster", tiles: [EOX], tileSize: 256, maxzoom: 15, attribution: CRED_EOX },
-            dem: { type: "raster-dem", tiles: [DEM], encoding: "terrarium", tileSize: 256, maxzoom: 14, attribution: CRED_DEM },
-            sombra: { type: "raster-dem", tiles: [DEM], encoding: "terrarium", tileSize: 256, maxzoom: 14 }
+            sat: { type: "raster", tiles: [EOX], tileSize: 256, maxzoom: 14, attribution: CRED_EOX },
+            dem: { type: "raster-dem", tiles: [DEM], encoding: "terrarium", tileSize: 256, maxzoom: 12, attribution: CRED_DEM }
           },
           layers: [
             { id: "fondo", type: "background", paint: { "background-color": "#09110c" } },
-            { id: "sat", type: "raster", source: "sat", paint: { "raster-contrast": 0.08, "raster-saturation": 0.08, "raster-fade-duration": 250 } },
-            { id: "relieve", type: "hillshade", source: "sombra", paint: { "hillshade-exaggeration": 0.25, "hillshade-shadow-color": "#04120b", "hillshade-highlight-color": "#fff8e6" } }
+            { id: "sat", type: "raster", source: "sat", paint: { "raster-contrast": 0.12, "raster-saturation": 0.1, "raster-fade-duration": 150 } },
+            { id: "relieve", type: "hillshade", source: "dem", paint: { "hillshade-exaggeration": 0.25, "hillshade-shadow-color": "#04120b", "hillshade-highlight-color": "#fff8e6" } }
           ],
           terrain: { source: "dem", exaggeration: 1.35 },
           sky: { "sky-color": "#0c2a3a", "horizon-color": "#9ad7d0", "fog-color": "#cfe6e0", "sky-horizon-blend": 0.6,
-            "horizon-fog-blend": 0.5, "fog-ground-blend": 0.35, "atmosphere-blend": ["interpolate", ["linear"], ["zoom"], 0, 1, 10, 1, 12, 0] }
+            "horizon-fog-blend": 0.3, "fog-ground-blend": 0.85, "atmosphere-blend": ["interpolate", ["linear"], ["zoom"], 0, 1, 10, 1, 12, 0] }
         }
       });
     } catch (e) {
@@ -493,6 +492,7 @@
 
     async function volarA(l) {
       if (!mapa) return;
+      sonido.encender();
       actual = l; enVuelo = false; cerrarFicha();
       $("inicio").classList.add("oculto"); $("hud").classList.remove("oculto"); document.body.classList.remove("en-inicio");
       $("titulo").textContent = l.nombre; $("intro").textContent = l.intro;
@@ -710,7 +710,7 @@
           col.set([cl.r, cl.g, cl.b], i * 3);
         }
         const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(pos, 3)); g.setAttribute("color", new THREE.BufferAttribute(col, 3));
-        escena.add(new THREE.Points(g, new THREE.PointsMaterial({ size: 0.09, vertexColors: true }))); }
+        escena.add(new THREE.Points(g, new THREE.PointsMaterial({ size: 0.13, map: tex, vertexColors: true, transparent: true, depthWrite: false }))); }
       // Piedritas
       { const geo = new THREE.IcosahedronGeometry(1, 0), mat = new THREE.MeshStandardMaterial({ color: 0x4a3a2c, roughness: 1, flatShading: true });
         for (let i = 0; i < 30; i++) { const m = new THREE.Mesh(geo, mat); const s = 0.2 + r() * 0.9;
@@ -1322,12 +1322,15 @@
       }
       return {
         activo: false,
-        async alternar() {
+        // Enciende el sonido al entrar, salvo que la persona lo haya apagado antes (se recuerda en su navegador)
+        encender() { if (this.activo) { if (ctx && ctx.state === "suspended") ctx.resume(); return; } if (leer("micelia.sonido", true) !== false) this.alternar(true, true); },
+        async alternar(forzar, silencioso) {
           if (!ctx) iniciar();
-          if (ctx.state === "suspended") await ctx.resume();
-          this.activo = !this.activo; rampa(maestro.gain, this.activo ? 1 : 0, .6);
+          if (ctx.state === "suspended") ctx.resume();
+          this.activo = typeof forzar === "boolean" ? forzar : !this.activo; rampa(maestro.gain, this.activo ? 1 : 0, .6);
+          if (!silencioso) guardar("micelia.sonido", this.activo);
           ["btnSonido", "btnSonido2"].forEach(id => { $(id).textContent = this.activo ? "🔊" : "🔇"; $(id).classList.toggle("activo", this.activo); $(id).setAttribute("aria-pressed", this.activo); });
-          avisar(this.activo ? "Sonido generado con los datos del lugar" : "Sonido apagado");
+          avisar(this.activo ? (silencioso ? "Sonido activado · tocá 🔊 para apagarlo" : "Sonido generado con los datos del lugar") : "Sonido apagado");
           aplicar();
         },
         escena(e) { escenaAct = e; aplicar(); },
@@ -1341,6 +1344,9 @@
       };
     })();
     $("btnSonido").onclick = () => sonido.alternar(); $("btnSonido2").onclick = () => sonido.alternar();
+    // Con un enlace directo (inmersion.html#ibera) el navegador no deja sonar hasta el primer toque
+    const primerToque = e => { if (e.target.closest && e.target.closest("#btnSonido, #btnSonido2")) return; if (actual) sonido.encender(); };
+    addEventListener("pointerdown", primerToque, { once: true }); addEventListener("keydown", primerToque, { once: true });
 
     pintarLugares();
     // Enlace directo a un lugar: inmersion.html#ibera
