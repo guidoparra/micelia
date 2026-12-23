@@ -133,6 +133,30 @@
     .p-nuevo:hover { border-color: #7df5c8; box-shadow: 0 0 18px rgba(125,245,200,.3); }
     .p-nuevo:focus-visible { outline: 2px solid #3ce6aa; outline-offset: 4px; }
 
+    /* Micelio que crece en la portada */
+    #pMicelio { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    /* Onda de micelio al tocar el globo o el mapa */
+    #ondas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 999; }
+    /* Hongos en vivo (iNaturalist, últimas 24 h) */
+    #contadorVivo { position: fixed; left: 50%; top: calc(var(--alto-barra, 56px) + 10px); transform: translateX(-50%); z-index: 998;
+      display: none; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 20px; font-size: 12px; color: #ede6d3;
+      background: rgba(9,17,12,.78); border: 1px solid rgba(255,210,122,.35); white-space: nowrap; }
+    #contadorVivo b { color: #ffd27a; font-variant-numeric: tabular-nums; }
+    #contadorVivo i { width: 8px; height: 8px; border-radius: 50%; background: #ffd27a; box-shadow: 0 0 0 0 rgba(255,210,122,.6); animation: vivoLatido 2s infinite; }
+    body.con-vivo:not(.en-portada) #contadorVivo { display: flex; }
+    body.en-recorrido #contadorVivo, body.menu-abierto #contadorVivo { display: none !important; }
+    @keyframes vivoLatido { 0% { box-shadow: 0 0 0 0 rgba(255,210,122,.6); } 70% { box-shadow: 0 0 0 8px rgba(255,210,122,0); } 100% { box-shadow: 0 0 0 0 rgba(255,210,122,0); } }
+    .ficha-vivo img { width: 100%; height: 150px; object-fit: cover; border-radius: 8px; margin: 6px 0; display: block; }
+    .ficha-vivo .au { font-size: 11px; color: #9fb0c3; }
+    @media (max-width: 700px) {
+      #contadorVivo { left: 10px; transform: none; top: calc(var(--alto-barra, 56px) + 30px); font-size: 11px; padding: 5px 10px; }
+      #contadorVivo .vivo-largo { display: none; }
+      body.con-vivo #guiaBoton .guia-etq, body.en-portada #guiaBoton { display: none; }
+    }
+    #contadorVivo .vivo-corto { display: none; }
+    @media (max-width: 700px) { #contadorVivo .vivo-corto { display: inline; } }
+    @media (prefers-reduced-motion: reduce) { #contadorVivo i { animation: none; } }
+
     /* Guía Micelia: asistente con IA (burbuja + panel) */
     #guiaBoton { position: fixed; left: 16px; bottom: 16px; z-index: 1002; width: 56px; height: 56px; border-radius: 50%; border: 0; cursor: pointer;
       background: linear-gradient(145deg, #7df5c8, #3ccf9c); color: #06140d; display: grid; place-items: center;
@@ -479,6 +503,7 @@
       <button id="btnNombres" class="interruptor pm-item" title="Nombres de países y ciudades, y fronteras">Nombres y fronteras<small>Países y ciudades</small></button>
       <button id="btn3dDatos" class="interruptor pm-item" title="Muestra la capa como columnas en relieve">Columnas 3D<small>La capa en relieve</small></button>
       <button id="btnNoche" class="interruptor pm-item" title="Luces nocturnas de la Tierra">Modo noche<small>Luces de las ciudades</small></button>
+      <button id="btnVivo" class="interruptor pm-item activo" title="Observaciones de hongos de las últimas 24 horas en iNaturalist">Hongos en vivo<small>Observaciones de las últimas 24 h</small></button>
       <button id="btnOrbita" class="interruptor pm-item" title="Estaciones espaciales y satélites en tiempo real">Hongos en órbita<small>Estaciones y satélites en vivo</small></button>
       <button id="btnComparar" class="interruptor pm-item" title="Compará dos capas con una cortina deslizable">Comparar capas<small>Cortina deslizable en el mapa 2D</small></button>
       <select id="selCapaB" aria-label="Capa para comparar" style="display:none" class="pm-item"></select>
@@ -495,6 +520,7 @@
 
   <div id="portada" role="dialog" aria-label="Portada">
     <div class="p-sombra"></div>
+    <canvas id="pMicelio" aria-hidden="true"></canvas>
     <div class="p-texto">
       <div class="p-marca"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><g stroke="#ede6d3" stroke-width="2" stroke-linecap="round" fill="none"><path d="M16 16L6.5 8.5M16 16L26.5 9.5M16 16L9 25.5M16 16L25 25M6.5 8.5L3.5 14M26.5 9.5L28.5 3.5M9 25.5L3.5 23.5M25 25L29 20"/></g><g fill="#ede6d3"><circle cx="16" cy="16" r="3.6"/><circle cx="6.5" cy="8.5" r="2.1"/><circle cx="26.5" cy="9.5" r="2.1"/><circle cx="9" cy="25.5" r="2.1"/><circle cx="25" cy="25" r="2.1"/></g></svg><span>Micelia</span></div>
       <div class="p-antetitulo">Explorá la red que sostiene la vida</div>
@@ -517,6 +543,8 @@
 
   <div id="leyenda"></div>
   <div id="creditoSat"></div>
+  <canvas id="ondas" aria-hidden="true"></canvas>
+  <div id="contadorVivo" role="status" title="Observaciones de hongos subidas a iNaturalist en las últimas 24 horas. Tocá un punto dorado del globo para verla."><i></i><span><b id="vivoN">…</b> hongos observados en el mundo<span class="vivo-largo"> en las últimas 24 h</span><span class="vivo-corto"> · 24 h</span></span></div>
   <div id="avisoOrbita"></div>
 
   <div id="piesModal" role="dialog" aria-modal="true" aria-labelledby="piesTitulo">
@@ -1116,6 +1144,7 @@
         : "Sin datos: los mapas cubren solo la tierra firme sin hielo.") + "</div></div>";
       if (hayDatos) html = html.replace(/<\/div><\/div>$/, "</div><div class='hongos' id='hongosFicha'></div></div>");
       document.getElementById("ficha").innerHTML = html;
+      if (window.contarNumeros) window.contarNumeros(document.getElementById("ficha"));
       marcarPunto(lat, lng);
       if (hayDatos) pintarHongos("hongosFicha", lat, lng, 25, nuevoToken("hongosFicha"));
     }
@@ -1250,7 +1279,7 @@
       .ringMaxRadius(d => d.radio)
       .ringPropagationSpeed(d => d.velocidad)
       .ringRepeatPeriod(d => d.periodo)
-      .onGlobeClick(({ lat, lng }, ev) => { if (eligiendoPies) { mostrarPies(lat, lng); return; } if (!tocarEstacion(ev)) { cerrarTarjetaPies(); mostrarFicha(lat, lng); } })
+      .onGlobeClick(({ lat, lng }, ev) => { if (eligiendoPies) { mostrarPies(lat, lng); return; } if (!tocarEstacion(ev)) { if (window.ondaMicelio && ev) window.ondaMicelio(ev.clientX, ev.clientY); cerrarTarjetaPies(); mostrarFicha(lat, lng); } })
       .onHexClick((h, ev, { lat, lng }) => { if (eligiendoPies) { mostrarPies(lat, lng); return; } cerrarTarjetaPies(); mostrarFicha(lat, lng); })
       .hexBinPointLat("lat").hexBinPointLng("lng").hexBinPointWeight("n")
       .hexBinResolution(2)
@@ -1735,6 +1764,7 @@
       const lista = destellosDeCapa(capaPorId[capa]);
       if (puntoTocado) lista.push({ lat: puntoTocado[0], lng: puntoTocado[1], radio: 2.5, velocidad: 1.5, periodo: 1400,
         color: t => "rgba(60,230,170," + (1 - t) + ")" });
+      if (window.anillosVivos) lista.push(...window.anillosVivos());
       globo.ringsData(lista);
     }
     grillasListas.then(() => { actualizarDestellos(); actualizarColumnas(); });
@@ -1829,7 +1859,7 @@
         attribution: "Datos: SPUN (CC BY 4.0)"
       }).addTo(mapa);
     }
-    mapa.on("click", e => mostrarFicha(e.latlng.lat, e.latlng.lng));
+    mapa.on("click", e => { if (window.ondaMicelio && e.originalEvent) window.ondaMicelio(e.originalEvent.clientX, e.originalEvent.clientY); mostrarFicha(e.latlng.lat, e.latlng.lng); });
 
     // Ajusta el mapa para que el planisferio ocupe toda la pantalla
     function encuadrarMapa() {
@@ -2600,6 +2630,209 @@
       ajustarAltoBarra();
       if (document.getElementById("mapa").style.display === "block") encuadrarMapa();
     });
+
+    // =====================================================================
+    // Efectos vivos: micelio en la portada, onda al tocar y hongos en vivo
+    // =====================================================================
+    // (sinMovimiento ya está definido más arriba: respeta «reducir movimiento»)
+
+    // ---------- 1. Micelio que crece en la portada (recreación visual) ----------
+    (function micelioPortada() {
+      const lienzo = document.getElementById("pMicelio");
+      if (!lienzo || !enPortada) return;
+      const ctx = lienzo.getContext("2d");
+      let W = 0, H = 0, dpr = Math.min(2, devicePixelRatio || 1), puntas = [], destino = null, cuadro = 0;
+      function medir() {
+        W = lienzo.clientWidth; H = lienzo.clientHeight;
+        lienzo.width = W * dpr; lienzo.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      medir(); addEventListener("resize", medir);
+      function nacer(x, y, ang, vida, gen) { if (puntas.length < 90) puntas.push({ x, y, ang, vida, gen, paso: 0 }); }
+      function sembrar() {
+        // Desde los bordes de abajo y los costados, como si la red subiera desde el suelo
+        for (let i = 0; i < 7; i++) nacer(Math.random() * W, H + 4, -Math.PI / 2 + (Math.random() - .5) * .9, 260 + Math.random() * 200, 0);
+        for (let i = 0; i < 3; i++) { nacer(-4, H * (.4 + Math.random() * .6), (Math.random() - .5) * .8, 200, 0); nacer(W + 4, H * (.4 + Math.random() * .6), Math.PI + (Math.random() - .5) * .8, 200, 0); }
+      }
+      function paso() {
+        for (let i = puntas.length - 1; i >= 0; i--) {
+          const p = puntas[i];
+          // Camina al azar y, si hay un puntero, se curva suavemente hacia él
+          p.ang += (Math.random() - .5) * .45;
+          if (destino) {
+            const a = Math.atan2(destino.y - p.y, destino.x - p.x);
+            let d = a - p.ang; d = Math.atan2(Math.sin(d), Math.cos(d)); p.ang += d * .06;
+          }
+          const largo = 2.2 - p.gen * .35, nx = p.x + Math.cos(p.ang) * largo, ny = p.y + Math.sin(p.ang) * largo;
+          const alfa = Math.max(.08, .5 - p.gen * .12) * Math.min(1, p.vida / 60);
+          ctx.strokeStyle = p.gen === 0 ? "rgba(237,230,211," + alfa + ")" : "rgba(125,245,200," + alfa + ")";
+          ctx.lineWidth = Math.max(.4, 1.3 - p.gen * .3);
+          ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(nx, ny); ctx.stroke();
+          p.x = nx; p.y = ny; p.vida--; p.paso++;
+          if (p.gen < 3 && Math.random() < .018) nacer(p.x, p.y, p.ang + (Math.random() < .5 ? 1 : -1) * (.5 + Math.random() * .6), p.vida * .6, p.gen + 1);
+          if (p.vida <= 0 || p.x < -40 || p.x > W + 40 || p.y < -40 || p.y > H + 40) {
+            // La punta termina con un nudito brillante
+            ctx.fillStyle = "rgba(255,210,122,.55)"; ctx.beginPath(); ctx.arc(p.x, p.y, 1.4, 0, 7); ctx.fill();
+            puntas.splice(i, 1);
+          }
+        }
+      }
+      function bucle() {
+        if (!enPortada) { lienzo.remove(); return; }
+        cuadro++;
+        // Las hifas viejas se desvanecen muy de a poco, para que la red no tape el texto
+        if (cuadro % 4 === 0) { ctx.globalCompositeOperation = "destination-out"; ctx.fillStyle = "rgba(0,0,0,.025)"; ctx.fillRect(0, 0, W, H); ctx.globalCompositeOperation = "source-over"; }
+        paso(); paso();
+        if (puntas.length < 12 && cuadro % 30 === 0) sembrar();
+        requestAnimationFrame(bucle);
+      }
+      const mover = e => {
+        const r = lienzo.getBoundingClientRect(); destino = { x: e.clientX - r.left, y: e.clientY - r.top };
+        if (Math.random() < .15) nacer(destino.x + (Math.random() - .5) * 220, destino.y + 160 + Math.random() * 80, -Math.PI / 2, 140, 1);
+      };
+      const portada = document.getElementById("portada");
+      portada.addEventListener("pointermove", mover);
+      portada.addEventListener("pointerdown", e => { mover(e); for (let i = 0; i < 5; i++) nacer(destino.x, destino.y, Math.random() * Math.PI * 2, 120, 1); });
+      sembrar();
+      if (sinMovimiento) { for (let i = 0; i < 900; i++) paso(); return; }   // una red fija, sin animación
+      requestAnimationFrame(bucle);
+    })();
+
+    // ---------- 3. Onda de micelio al tocar + números que cuentan ----------
+    (function ondaAlTocar() {
+      const lienzo = document.getElementById("ondas"), ctx = lienzo.getContext("2d");
+      let ondas = [], activo = false, dpr = Math.min(2, devicePixelRatio || 1);
+      function medir() { lienzo.width = innerWidth * dpr; lienzo.height = innerHeight * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+      medir(); addEventListener("resize", medir);
+      window.ondaMicelio = (x, y) => {
+        if (sinMovimiento) return;
+        const hilos = [];
+        for (let i = 0; i < 9; i++) {
+          let a = (i / 9) * Math.PI * 2 + Math.random() * .4, px = x, py = y; const pts = [[px, py]];
+          for (let k = 0; k < 14; k++) { a += (Math.random() - .5) * .7; px += Math.cos(a) * 5; py += Math.sin(a) * 5; pts.push([px, py]); }
+          hilos.push(pts);
+        }
+        ondas.push({ x, y, t0: performance.now(), hilos });
+        if (!activo) { activo = true; requestAnimationFrame(dibujar); }
+      };
+      function dibujar(ahora) {
+        ctx.clearRect(0, 0, innerWidth, innerHeight);
+        ondas = ondas.filter(o => ahora - o.t0 < 900);
+        for (const o of ondas) {
+          const k = (ahora - o.t0) / 900, e = 1 - Math.pow(1 - k, 3);
+          ctx.strokeStyle = "rgba(125,245,200," + (0.8 * (1 - k)) + ")"; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(o.x, o.y, 6 + e * 46, 0, 7); ctx.stroke();
+          ctx.lineWidth = 1.2; ctx.strokeStyle = "rgba(237,230,211," + (0.75 * (1 - k)) + ")";
+          for (const h of o.hilos) {
+            const n = Math.max(2, Math.round(h.length * Math.min(1, e * 1.4)));
+            ctx.beginPath(); ctx.moveTo(h[0][0], h[0][1]); for (let i = 1; i < n; i++) ctx.lineTo(h[i][0], h[i][1]); ctx.stroke();
+          }
+        }
+        if (ondas.length) requestAnimationFrame(dibujar); else { activo = false; ctx.clearRect(0, 0, innerWidth, innerHeight); }
+      }
+      // Los valores de la ficha suben desde cero en lugar de aparecer de golpe
+      window.contarNumeros = raiz => {
+        if (sinMovimiento) return;
+        raiz.querySelectorAll(".fila span:last-child").forEach(el => {
+          const m = el.textContent.match(/\d{1,3}(?:\.\d{3})*(?:,\d+)?|\d+(?:,\d+)?/);
+          if (!m) return;
+          const original = el.textContent, txt = m[0], dec = (txt.split(",")[1] || "").length;
+          const final = parseFloat(txt.replace(/\./g, "").replace(",", "."));
+          if (!isFinite(final) || final === 0) return;
+          const t0 = performance.now();
+          (function f(t) {
+            const k = Math.min(1, (t - t0) / 650), v = final * (1 - Math.pow(1 - k, 3));
+            el.textContent = k < 1 ? original.replace(txt, v.toLocaleString("es-AR", { minimumFractionDigits: dec, maximumFractionDigits: dec })) : original;
+            if (k < 1) requestAnimationFrame(f);
+          })(t0);
+        });
+      };
+    })();
+
+    // ---------- 2. Hongos en vivo: observaciones de iNaturalist de las últimas 24 h ----------
+    (function hongosEnVivo() {
+      const btn = document.getElementById("btnVivo"), numero = document.getElementById("vivoN");
+      let activo = true, obs = [], mostrados = [], brotes = [], temporizador = null, ultimaCarga = 0;
+      try { activo = localStorage.getItem("micelia.vivo") !== "0"; } catch (e) {}
+      btn.classList.toggle("activo", activo);
+      document.body.classList.toggle("con-vivo", activo);
+
+      globo.pointLat("lat").pointLng("lng").pointAltitude("alt").pointRadius(0.32).pointResolution(8)
+        .pointColor(() => "#ffd27a").pointsMerge(false).pointsTransitionDuration(sinMovimiento ? 0 : 1100)
+        .pointLabel(o => "<div style='font:12px system-ui;color:#ede6d3;background:rgba(9,17,12,.9);padding:4px 8px;border-radius:8px'>" +
+          escaparHTML(o.nombre) + "<br><span style='color:#9fb0c3'>" + escaparHTML(o.hace) + "</span></div>")
+        .onPointClick(o => mostrarFichaVivo(o));
+
+      // Anillos que se abren cuando brota un hongo (se suman a los destellos de la capa)
+      window.anillosVivos = () => !activo || enPortada ? [] : brotes.filter(b => performance.now() - b.t < 3500).map(b => (
+        { lat: b.lat, lng: b.lng, radio: 2.2, velocidad: 1.2, periodo: 1200, color: t => "rgba(255,210,122," + (0.9 * (1 - t)) + ")" }));
+
+      function haceCuanto(fecha) {
+        const min = Math.max(1, Math.round((Date.now() - new Date(fecha)) / 60000));
+        return min < 60 ? "hace " + min + " min" : "hace " + Math.round(min / 60) + " h";
+      }
+      async function cargar() {
+        const desde = new Date(Date.now() - 864e5).toISOString();
+        const url = "https://api.inaturalist.org/v1/observations?taxon_id=47170&verifiable=true&geo=true&photos=true" +
+          "&created_d1=" + encodeURIComponent(desde) + "&order_by=created_at&order=desc&per_page=200&locale=es";
+        try {
+          const j = await (await fetch(url)).json();
+          ultimaCarga = Date.now();
+          numero.textContent = (j.total_results || 0).toLocaleString("es-AR");
+          obs = (j.results || []).filter(o => o.geojson && o.geojson.coordinates).map(o => {
+            const ft = (o.photos || []).find(f => LICENCIAS_INAT[f.license_code]);
+            return {
+              id: o.id, lng: o.geojson.coordinates[0], lat: o.geojson.coordinates[1], alt: 0.025,
+              nombre: o.taxon ? (o.taxon.preferred_common_name || o.taxon.name) : "Hongo sin identificar",
+              cientifico: o.taxon ? o.taxon.name : "", confirmado: o.quality_grade === "research",
+              lugar: o.place_guess || "", hace: haceCuanto(o.created_at), enlace: o.uri,
+              foto: ft ? ft.url.replace("/square.", "/small.") : null, licencia: ft ? LICENCIAS_INAT[ft.license_code] : null,
+              autor: (o.user && (o.user.name || o.user.login)) || "usuario de iNaturalist"
+            };
+          });
+          brotar();
+        } catch (e) { numero.textContent = "—"; }
+      }
+      // Los puntos aparecen de a uno, como hongos que brotan
+      function brotar() {
+        clearInterval(temporizador);
+        if (!activo || enPortada) return;
+        const nuevos = obs.filter(o => !mostrados.some(m => m.id === o.id)).reverse();
+        if (sinMovimiento) { mostrados = obs.slice(); globo.pointsData(mostrados); return; }
+        mostrados = mostrados.filter(m => obs.some(o => o.id === m.id));
+        temporizador = setInterval(() => {
+          const o = nuevos.shift();
+          if (!o) { clearInterval(temporizador); return; }
+          const semilla = Object.assign({}, o, { alt: 0 });
+          mostrados = mostrados.concat(semilla); globo.pointsData(mostrados);
+          requestAnimationFrame(() => { semilla.alt = o.alt; globo.pointsData(mostrados.slice()); });
+          brotes.push({ lat: o.lat, lng: o.lng, t: performance.now() });
+          if (brotes.length > 12) brotes.shift();
+          if (typeof actualizarDestellos === "function") actualizarDestellos();
+        }, 140);
+      }
+      function mostrarFichaVivo(o) {
+        const f = document.getElementById("ficha");
+        f.innerHTML = "<h3><span>Hongo observado " + escaparHTML(o.hace) + "</span></h3><div class='cuerpo ficha-vivo'>" +
+          "<div><b>" + escaparHTML(o.nombre) + "</b>" + (o.cientifico && o.cientifico !== o.nombre ? " · <i>" + escaparHTML(o.cientifico) + "</i>" : "") + "</div>" +
+          "<div class='au'>" + (o.confirmado ? "Especie confirmada por la comunidad" : "Identificación todavía sin confirmar") + (o.lugar ? " · " + escaparHTML(o.lugar) : "") + "</div>" +
+          (o.foto ? "<a href='" + escaparHTML(o.enlace) + "' target='_blank' rel='noopener'><img src='" + escaparHTML(o.foto) + "' alt='" + escaparHTML(o.nombre) + "'></a>" +
+            "<div class='au'>© " + escaparHTML(o.autor) + " · " + enlaceLicencia(o.licencia) + "</div>" : "") +
+          "<div class='pie'>Observación subida a <a href='" + escaparHTML(o.enlace) + "' target='_blank' rel='noopener'>iNaturalist</a> en las últimas 24 horas. " +
+          "La ubicación puede estar aproximada para proteger especies o personas. No sirve para identificar hongos ni para saber si son comestibles.</div></div>";
+        if (typeof fichaPlegada !== "undefined" && fichaPlegada) f.classList.remove("plegada");
+      }
+      function aplicar() {
+        btn.classList.toggle("activo", activo);
+        document.body.classList.toggle("con-vivo", activo);
+        try { localStorage.setItem("micelia.vivo", activo ? "1" : "0"); } catch (e) {}
+        if (!activo) { clearInterval(temporizador); mostrados = []; globo.pointsData([]); if (typeof actualizarDestellos === "function") actualizarDestellos(); return; }
+        if (Date.now() - ultimaCarga > 6e5) cargar(); else brotar();
+      }
+      btn.addEventListener("click", () => { activo = !activo; aplicar(); });
+      // Empieza al salir de la portada y se actualiza cada 10 minutos
+      (function esperar() { if (enPortada) return setTimeout(esperar, 500); if (activo) cargar(); })();
+      setInterval(() => { if (activo && !enPortada && !document.hidden) cargar(); }, 6e5);
+    })();
 
     // =====================================================================
     // Guía Micelia: asistente con IA (Gemini vía un Worker de Cloudflare)
