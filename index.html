@@ -133,6 +133,54 @@
     .p-nuevo:hover { border-color: #7df5c8; box-shadow: 0 0 18px rgba(125,245,200,.3); }
     .p-nuevo:focus-visible { outline: 2px solid #3ce6aa; outline-offset: 4px; }
 
+    /* Guía Micelia: asistente con IA (burbuja + panel) */
+    #guiaBoton { position: fixed; left: 16px; bottom: 16px; z-index: 1002; width: 56px; height: 56px; border-radius: 50%; border: 0; cursor: pointer;
+      background: linear-gradient(145deg, #7df5c8, #3ccf9c); color: #06140d; display: grid; place-items: center;
+      box-shadow: 0 6px 22px rgba(0,0,0,.45), 0 0 0 6px rgba(125,245,200,.12); transition: transform .2s; }
+    #guiaBoton:hover { transform: scale(1.06); }
+    #guiaBoton:focus-visible { outline: 2px solid #ede6d3; outline-offset: 3px; }
+    #guiaBoton svg { width: 28px; height: 28px; }
+    #guiaBoton .guia-etq { position: absolute; left: 66px; white-space: nowrap; background: rgba(9,17,12,.9); color: #ede6d3; font-size: 12px; font-weight: 600;
+      padding: 6px 10px; border-radius: 10px; border: 1px solid rgba(125,245,200,.35); pointer-events: none; }
+    body.guia-abierta #guiaBoton .guia-etq, body.guia-vista #guiaBoton .guia-etq { display: none; }
+    body.en-recorrido #guiaBoton, body.menu-abierto #guiaBoton { display: none; }
+    #guiaPanel { position: fixed; left: 16px; bottom: 84px; z-index: 1004; width: 380px; max-width: calc(100vw - 32px); height: min(540px, calc(100vh - 210px));
+      display: none; flex-direction: column; background: #09110c; border: 1px solid rgba(125,245,200,.35); border-radius: 20px;
+      box-shadow: 0 18px 50px rgba(0,0,0,.6); overflow: hidden; color: #e8eef5; }
+    body.guia-abierta #guiaPanel { display: flex; }
+    .guia-cab { display: flex; align-items: center; gap: 10px; padding: 12px 12px 12px 16px; border-bottom: 1px solid rgba(255,255,255,.08); }
+    .guia-cab b { font-size: 15px; color: #ede6d3; flex: 1; }
+    .guia-cab .beta { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: #7df5c8; border: 1px solid rgba(125,245,200,.45); border-radius: 8px; padding: 2px 6px; margin-left: 6px; }
+    .guia-cab button { width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255,255,255,.14); background: none; color: #e8eef5; cursor: pointer; font-size: 15px; }
+    #guiaMensajes { flex: 1; overflow-y: auto; padding: 14px 14px 6px; display: flex; flex-direction: column; gap: 10px; font-size: 14px; line-height: 1.5; }
+    .guia-msj { max-width: 88%; padding: 9px 12px; border-radius: 14px; word-wrap: break-word; }
+    .guia-msj p { margin: 0 0 8px; } .guia-msj p:last-child { margin-bottom: 0; }
+    .guia-msj ul, .guia-msj ol { margin: 4px 0 8px; padding-left: 20px; }
+    .guia-msj a { color: #7df5c8; }
+    .guia-usuario { align-self: flex-end; background: #1f4d3b; border-bottom-right-radius: 4px; }
+    .guia-asistente { align-self: flex-start; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.08); border-bottom-left-radius: 4px; }
+    .guia-error { align-self: center; color: #ffcf7a; font-size: 13px; text-align: center; }
+    .guia-pensando { align-self: flex-start; color: #9fb6ad; font-size: 13px; }
+    .guia-pensando i { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #7df5c8; margin-right: 4px; animation: guiaPunto 1s infinite; }
+    .guia-pensando i:nth-child(2) { animation-delay: .15s; } .guia-pensando i:nth-child(3) { animation-delay: .3s; }
+    @keyframes guiaPunto { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+    .guia-sugs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .guia-sug { border: 1px solid rgba(125,245,200,.4); background: none; color: #cfe9de; border-radius: 16px; padding: 6px 10px; font-size: 12.5px; cursor: pointer; text-align: left; }
+    .guia-sug:hover { background: rgba(125,245,200,.1); }
+    .guia-form { display: flex; gap: 8px; padding: 10px 12px 6px; border-top: 1px solid rgba(255,255,255,.08); }
+    .guia-form textarea { flex: 1; resize: none; height: 42px; max-height: 110px; border-radius: 12px; border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.04);
+      color: #e8eef5; font: inherit; font-size: 14px; padding: 10px 12px; }
+    .guia-form textarea:focus { outline: none; border-color: #7df5c8; }
+    .guia-form button { width: 44px; height: 44px; flex: none; border-radius: 12px; border: 0; background: #7df5c8; color: #06140d; cursor: pointer; display: grid; place-items: center; }
+    .guia-form button:disabled { opacity: .45; cursor: default; }
+    .guia-pie { padding: 0 14px 10px; font-size: 10.5px; color: #8fa198; line-height: 1.4; }
+    @media (max-width: 700px) {
+      #guiaBoton { left: auto; right: 12px; bottom: auto; top: calc(var(--alto-barra, 56px) + 34px); width: 50px; height: 50px; }
+      #guiaBoton .guia-etq { left: auto; right: 58px; }
+      #guiaPanel { left: 0; right: 0; bottom: 0; width: auto; max-width: none; height: 78vh; border-radius: 22px 22px 0 0; }
+    }
+    @media (prefers-reduced-motion: reduce) { .guia-pensando i { animation: none; } }
+
     /* ¿Qué hay bajo tus pies? */
     #piesModal { position: fixed; inset: 0; z-index: 3000; display: none; align-items: center; justify-content: center;
       background: rgba(3,5,9,.55); padding: 16px; box-sizing: border-box; }
@@ -708,6 +756,10 @@
          (y tu dirección IP) como cualquier visita a sus sitios: unpkg.com (librerías del globo y del mapa),
          EOX (imágenes satelitales), NASA GIBS (modo noche), CelesTrak (órbitas de satélites, solo si activás «Hongos en órbita»), OpenStreetMap (nombre del lugar en «¿Qué hay bajo tus pies?»), iNaturalist (fotos de hongos) y Wikimedia
          Commons (fotos de paisajes). Cada uno, al igual que Cloudflare, tiene su propia política de privacidad.</p>
+      <p>Si usás la <b>Guía Micelia</b> (el asistente con IA), tus preguntas viajan por un servidor de Cloudflare hasta Gemini, de Google, que
+         genera la respuesta. En el plan gratuito que usa este sitio, Google puede usar esas preguntas para mejorar sus productos, así que no escribas
+         datos personales. Para limitar el uso, se cuenta cuántas preguntas hace cada conexión por día con una versión cifrada de la dirección IP, que se
+         borra a los dos días. Las conversaciones no se guardan en Micelia.</p>
 
       <h3>Contacto</h3>
       <p>Comentarios, correcciones y propuestas de colaboración:
@@ -2548,7 +2600,104 @@
       ajustarAltoBarra();
       if (document.getElementById("mapa").style.display === "block") encuadrarMapa();
     });
+
+    // =====================================================================
+    // Guía Micelia: asistente con IA (Gemini vía un Worker de Cloudflare)
+    // =====================================================================
+    function iniciarGuia() {
+      const URL_GUIA = "https://micelia-guia.guido-emanuelparra.workers.dev";
+      const SUGERENCIAS = ["¿Qué es la riqueza EcM?", "¿Cómo veo la Estación Espacial?", "¿Qué es la Inmersión?"];
+      const boton = document.getElementById("guiaBoton"), panel = document.getElementById("guiaPanel");
+      const lista = document.getElementById("guiaMensajes"), form = document.getElementById("guiaForm");
+      const caja = document.getElementById("guiaTexto"), enviar = document.getElementById("guiaEnviar");
+      const historial = []; let esperando = false, iniciado = false;
+      try { if (localStorage.getItem("micelia.guia.vista")) document.body.classList.add("guia-vista"); } catch (e) {}
+
+      const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      // Markdown mínimo y seguro: negritas, cursivas, listas, párrafos y enlaces https
+      function formato(texto) {
+        let h = esc(texto)
+          .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
+          .replace(/(^|[^*])\*(?!\s)(.+?)\*(?!\*)/g, "$1<i>$2</i>")
+          .replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+          .replace(/(^|[\s(])(https:\/\/[^\s<)]+[^\s<).,;:!?»])/g, '$1<a href="$2" target="_blank" rel="noopener">$2</a>');
+        const bloques = h.split(/\n{2,}/).map(b => {
+          const lineas = b.split("\n");
+          if (lineas.every(l => /^\s*[-•]\s+/.test(l))) return "<ul>" + lineas.map(l => "<li>" + l.replace(/^\s*[-•]\s+/, "") + "</li>").join("") + "</ul>";
+          if (lineas.every(l => /^\s*\d+[.)]\s+/.test(l))) return "<ol>" + lineas.map(l => "<li>" + l.replace(/^\s*\d+[.)]\s+/, "") + "</li>").join("") + "</ol>";
+          return "<p>" + lineas.join("<br>") + "</p>";
+        });
+        return bloques.join("");
+      }
+      function agregar(clase, html) {
+        const d = document.createElement("div"); d.className = "guia-msj " + clase; d.innerHTML = html;
+        lista.appendChild(d); lista.scrollTop = lista.scrollHeight; return d;
+      }
+      function iniciar() {
+        if (iniciado) return; iniciado = true;
+        agregar("guia-asistente", "<p>Hola, soy la guía de Micelia. Te ayudo a recorrer la web y a entender sus mapas y los hongos. ¿Qué querés saber?</p>");
+        const s = document.createElement("div"); s.className = "guia-sugs";
+        SUGERENCIAS.forEach(t => { const b = document.createElement("button"); b.type = "button"; b.className = "guia-sug"; b.textContent = t;
+          b.addEventListener("click", () => { s.remove(); preguntar(t); }); s.appendChild(b); });
+        lista.appendChild(s);
+      }
+      function abrir(v) {
+        document.body.classList.toggle("guia-abierta", v); boton.setAttribute("aria-expanded", v);
+        if (v) { iniciar(); document.body.classList.add("guia-vista"); try { localStorage.setItem("micelia.guia.vista", "1"); } catch (e) {}
+          if (matchMedia("(min-width: 701px)").matches) caja.focus(); }
+      }
+      boton.addEventListener("click", () => abrir(!document.body.classList.contains("guia-abierta")));
+      document.getElementById("guiaCerrar").addEventListener("click", () => abrir(false));
+      document.addEventListener("keydown", e => { if (e.key === "Escape" && document.body.classList.contains("guia-abierta")) abrir(false); });
+
+      async function preguntar(texto) {
+        texto = texto.trim(); if (!texto || esperando) return;
+        const sug = lista.querySelector(".guia-sugs"); if (sug) sug.remove();
+        agregar("guia-usuario", "<p>" + esc(texto).replace(/\n/g, "<br>") + "</p>");
+        historial.push({ rol: "usuario", texto });
+        esperando = true; enviar.disabled = true;
+        const pensando = agregar("guia-pensando", "<i></i><i></i><i></i> Pensando…");
+        try {
+          const r = await fetch(URL_GUIA, { method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ mensajes: historial.slice(-6) }) });
+          const d = await r.json().catch(() => ({}));
+          pensando.remove();
+          if (d.texto) {
+            agregar("guia-asistente", formato(d.texto)); historial.push({ rol: "asistente", texto: d.texto });
+            if (typeof d.restantes === "number" && d.restantes <= 3)
+              agregar("guia-error", d.restantes > 0 ? "Te quedan " + d.restantes + " preguntas por hoy." : "Esa fue tu última pregunta de hoy.");
+          } else {
+            historial.pop();
+            agregar("guia-error", esc(d.error || "No pude responder ahora. Probá de nuevo en un rato."));
+          }
+        } catch (e) {
+          pensando.remove(); historial.pop();
+          agregar("guia-error", "No hay conexión con la guía. Revisá tu internet y probá de nuevo.");
+        }
+        esperando = false; enviar.disabled = false;
+      }
+      form.addEventListener("submit", e => { e.preventDefault(); const t = caja.value; caja.value = ""; preguntar(t); });
+      caja.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); } });
+    }
+    // El panel está al final de la página: se arma cuando terminó de cargar
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", iniciarGuia); else iniciarGuia();
   </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "4544693fb9984fe8ab81f9e303ffd2c9"}'></script><!-- End Cloudflare Web Analytics -->
+  <!-- Guía Micelia: asistente con IA -->
+  <button id="guiaBoton" aria-label="Abrir la Guía Micelia, asistente con IA" aria-expanded="false" aria-controls="guiaPanel">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><circle cx="8.5" cy="12" r=".6" fill="currentColor"/><circle cx="12" cy="12" r=".6" fill="currentColor"/><circle cx="15.5" cy="12" r=".6" fill="currentColor"/></svg>
+    <span class="guia-etq">Preguntale a Micelia</span>
+  </button>
+  <section id="guiaPanel" role="dialog" aria-label="Guía Micelia">
+    <div class="guia-cab"><b>Guía Micelia<span class="beta">beta</span></b><button id="guiaCerrar" aria-label="Cerrar la guía">✕</button></div>
+    <div id="guiaMensajes" aria-live="polite"></div>
+    <form class="guia-form" id="guiaForm">
+      <label for="guiaTexto" class="sr-guia" style="position:absolute;left:-9999px">Tu pregunta</label>
+      <textarea id="guiaTexto" maxlength="500" placeholder="Escribí tu pregunta…" rows="1"></textarea>
+      <button id="guiaEnviar" type="submit" aria-label="Enviar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    </form>
+    <div class="guia-pie" id="guiaPie">Respuestas generadas con IA (Gemini, de Google): pueden tener errores. No identifica hongos ni dice si son comestibles. No escribas datos personales.</div>
+  </section>
+
 </body>
 </html>
