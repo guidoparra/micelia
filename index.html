@@ -55,6 +55,23 @@
     .chip-capa .punto { width: 10px; height: 10px; border-radius: 50%; background: #69b764; box-shadow: 0 0 8px currentColor; }
     .chip-capa .flecha { color: #8ea2b8; }
     body.menu-abierto .chip-capa { opacity: 0; transform: translateY(-8px); pointer-events: none; }
+    @media (min-width: 701px) {
+      /* Centrado en la pantalla, alineado con el contador de hongos en vivo */
+      .chip-capa { position: absolute; left: 50%; transform: translateX(-50%); margin: 0; }
+      body.menu-abierto .chip-capa { transform: translate(-50%, -8px); }
+      #aviso { margin-left: auto; }
+    }
+    /* Velo detrás del menú: tocar fuera del panel lo cierra */
+    #veloMenu { position: fixed; inset: 0; z-index: 1001; display: none; background: rgba(0,0,0,.001); cursor: pointer; }
+    body.menu-abierto #veloMenu { display: block; }
+    /* Barras de desplazamiento con el estilo de Micelia */
+    .pm-contenido, #guiaMensajes, #ficha, #recorrido { scrollbar-width: thin; scrollbar-color: rgba(125,245,200,.45) transparent; }
+    .pm-contenido::-webkit-scrollbar, #guiaMensajes::-webkit-scrollbar, #ficha::-webkit-scrollbar, #recorrido::-webkit-scrollbar { width: 8px; }
+    .pm-contenido::-webkit-scrollbar-track, #guiaMensajes::-webkit-scrollbar-track, #ficha::-webkit-scrollbar-track, #recorrido::-webkit-scrollbar-track { background: transparent; margin: 18px 0; }
+    .pm-contenido::-webkit-scrollbar-thumb, #guiaMensajes::-webkit-scrollbar-thumb, #ficha::-webkit-scrollbar-thumb, #recorrido::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, rgba(125,245,200,.55), rgba(60,230,170,.25)); border-radius: 8px; border: 2px solid transparent; background-clip: padding-box; }
+    .pm-contenido::-webkit-scrollbar-thumb:hover, #guiaMensajes::-webkit-scrollbar-thumb:hover, #ficha::-webkit-scrollbar-thumb:hover, #recorrido::-webkit-scrollbar-thumb:hover {
+      background: linear-gradient(180deg, #7df5c8, rgba(60,230,170,.6)); background-clip: padding-box; }
 
     /* Panel del menú */
     #panelMenu { position: fixed; left: 14px; top: 14px; bottom: 14px; width: 330px; z-index: 1001; border-radius: 22px;
@@ -482,6 +499,7 @@
     <div id="aviso">Mapas predictivos de SPUN: son modelos, no mediciones directas</div>
   </div>
 
+  <div id="veloMenu" aria-hidden="true"></div>
   <nav id="panelMenu" aria-label="Menú" aria-hidden="true">
     <svg id="hifasMenu" aria-hidden="true"></svg>
     <div class="pm-contenido">
@@ -2246,11 +2264,8 @@
     // Las acciones que abren otra cosa cierran el menú
     ["btnRecorrido", "btnApoya", "btnAcerca"].forEach(id => document.getElementById(id).addEventListener("click", cerrarPanel));
     ["btn2d", "btn3d"].forEach(id => document.getElementById(id).addEventListener("click", () => { if (window.innerWidth <= 700) cerrarPanel(); }));
-    // En el celular, tocar fuera del panel lo cierra
-    document.addEventListener("pointerdown", e => {
-      if (window.innerWidth > 700 || !document.body.classList.contains("menu-abierto")) return;
-      if (!panelMenu.contains(e.target) && !btnMenu.contains(e.target)) cerrarPanel();
-    });
+    // Tocar fuera del panel lo cierra (el velo evita que ese toque abra además la ficha del globo)
+    document.getElementById("veloMenu").addEventListener("click", cerrarPanel);
     // El globo se corre al abrir el menú: avisarle a globe.gl que cambió su posición en pantalla
     document.getElementById("globo").addEventListener("transitionend", () => window.dispatchEvent(new Event("resize")));
 
@@ -2752,6 +2767,7 @@
     (function hongosEnVivo() {
       const btn = document.getElementById("btnVivo"), numero = document.getElementById("vivoN");
       let activo = true, obs = [], mostrados = [], brotes = [], temporizador = null, ultimaCarga = 0;
+      const fichaInicial = document.getElementById("ficha").innerHTML;
       try { activo = localStorage.getItem("micelia.vivo") !== "0"; } catch (e) {}
       btn.classList.toggle("activo", activo);
       document.body.classList.toggle("con-vivo", activo);
@@ -2764,7 +2780,7 @@
 
       // Anillos que se abren cuando brota un hongo (se suman a los destellos de la capa)
       window.anillosVivos = () => !activo || enPortada ? [] : brotes.filter(b => performance.now() - b.t < 3500).map(b => (
-        { lat: b.lat, lng: b.lng, radio: 2.2, velocidad: 1.2, periodo: 1200, color: t => "rgba(255,210,122," + (0.9 * (1 - t)) + ")" }));
+        { lat: b.lat, lng: b.lng, radio: 1.6, velocidad: 0.8, periodo: 5000, color: t => "rgba(255,226,160," + (0.75 * (1 - t)) + ")" }));
 
       function haceCuanto(fecha) {
         const min = Math.max(1, Math.round((Date.now() - new Date(fecha)) / 60000));
@@ -2812,7 +2828,7 @@
       }
       function mostrarFichaVivo(o) {
         const f = document.getElementById("ficha");
-        f.innerHTML = "<h3><span>Hongo observado " + escaparHTML(o.hace) + "</span></h3><div class='cuerpo ficha-vivo'>" +
+        f.innerHTML = "<h3><span>Hongo observado " + escaparHTML(o.hace) + "</span><button id='cerrarVivo' aria-label='Cerrar la ficha del hongo' title='Cerrar'>✕</button></h3><div class='cuerpo ficha-vivo'>" +
           "<div><b>" + escaparHTML(o.nombre) + "</b>" + (o.cientifico && o.cientifico !== o.nombre ? " · <i>" + escaparHTML(o.cientifico) + "</i>" : "") + "</div>" +
           "<div class='au'>" + (o.confirmado ? "Especie confirmada por la comunidad" : "Identificación todavía sin confirmar") + (o.lugar ? " · " + escaparHTML(o.lugar) : "") + "</div>" +
           (o.foto ? "<a href='" + escaparHTML(o.enlace) + "' target='_blank' rel='noopener'><img src='" + escaparHTML(o.foto) + "' alt='" + escaparHTML(o.nombre) + "'></a>" +
@@ -2820,6 +2836,7 @@
           "<div class='pie'>Observación subida a <a href='" + escaparHTML(o.enlace) + "' target='_blank' rel='noopener'>iNaturalist</a> en las últimas 24 horas. " +
           "La ubicación puede estar aproximada para proteger especies o personas. No sirve para identificar hongos ni para saber si son comestibles.</div></div>";
         if (typeof fichaPlegada !== "undefined" && fichaPlegada) f.classList.remove("plegada");
+        document.getElementById("cerrarVivo").addEventListener("click", () => { f.innerHTML = fichaInicial; });
       }
       function aplicar() {
         btn.classList.toggle("activo", activo);
